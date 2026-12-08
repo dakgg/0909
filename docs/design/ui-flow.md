@@ -14,6 +14,20 @@
 
 개인정보 처리방침과 문의 화면의 본문 및 연락처는 배치 확인용 예시다. 실제 데이터 처리 방식과 운영 연락처는 공개 전에 확인해 반영한다.
 
+## 앱 아이콘
+
+![공구모아 앱 아이콘 원본과 아이폰 홈 화면 미리보기](app-icon/home-screen-preview.png)
+
+홈 화면 아이콘은 모바일 시안의 진녹색 장바구니 심볼을 사용한다. 작은 크기에서도 형태를 읽을 수 있도록 아이콘의 이름은 홈 화면 라벨에 표시하고, 그림은 흰색 장바구니로 구성한다. PNG는 녹색 배경이 가장자리까지 채워진 정사각형으로 저장한다.
+
+| 용도 | 파일 |
+| --- | --- |
+| 고해상도 원본 | [1024 × 1024 PNG](app-icon/icon-1024.png) |
+| PWA 매니페스트 | [192 × 192 PNG](app-icon/icon-192.png) · [512 × 512 PNG](app-icon/icon-512.png) |
+| 아이폰 `apple-touch-icon` | [180 × 180 PNG](app-icon/apple-touch-icon.png) |
+
+512px 버전은 운영체제가 아이콘을 원형 등으로 잘라도 장바구니가 보이도록 중앙 안전 영역을 확보했다. 웹앱 구현 시 매니페스트에 `any maskable` 용도로 등록한다. [PWA 아이콘 가이드](https://web.dev/learn/pwa/web-app-manifest#icons) · [Apple 홈 화면 아이콘 가이드](https://developer.apple.com/library/archive/documentation/AppleApplications/Reference/SafariWebContent/ConfiguringWebApplications/ConfiguringWebApplications.html)
+
 ## 화면 이동
 
 ![홈, 찜 목록, 공구 상세와 외부 링크 사이의 화면 이동 흐름](ui-flow.png)

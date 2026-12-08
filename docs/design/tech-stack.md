@@ -9,7 +9,7 @@
 | 공구 원본 | Google Sheets, Google Sheets API v4 | 운영자가 시트를 수정한다. 배포 작업이 `spreadsheets.values.get`으로 지정한 범위의 값을 읽는다. |
 | 데이터 변환 | Node.js 스크립트, TypeScript, Zod | 공개할 필드만 선택해 검증하고 JSON으로 만든다. 이 데이터를 정적 HTML 생성과 브라우저 검색에 공통으로 사용한다. |
 | 찜 | `localStorage` | 고정 공구 ID 배열만 저장한다. 목록과 상세에서 로그인 없이 찜을 추가하고 해제한다. |
-| 홈 화면 설치 | Web App Manifest, 앱 아이콘, HTTPS | 모바일 홈 화면에서 앱을 열 수 있게 한다. 초기 설치 범위는 홈 화면 실행으로 정한다. |
+| 홈 화면 설치 | Web App Manifest, 앱 아이콘, HTTPS | 모바일 홈 화면에서 앱을 열 수 있게 한다. 매니페스트와 `apple-touch-icon`에 [앱 아이콘 설계](ui-flow.md#앱-아이콘)의 PNG를 사용한다. |
 | 웹 배너 광고 | Google AdSense 수동 디스플레이 광고 제안 | Astro 홈에 반응형 광고 단위를 한 곳에 삽입한다. |
 | 자동 동기화·배포 | GitHub Actions | 매시 17분에 동기화를 실행하는 것을 초기값으로 잡는다. 수동 실행과 기본 브랜치 변경 시 배포도 지원한다. |
 | 호스팅 | Cloudflare Workers Static Assets, Wrangler | `dist/`를 `wrangler deploy`로 배포한다. Astro 어댑터나 요청을 처리하는 Worker 스크립트 없이 정적 파일을 제공한다. |
