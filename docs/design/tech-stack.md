@@ -11,6 +11,7 @@
 | 찜 | `localStorage` | 고정 공구 ID 배열만 저장한다. 목록과 상세에서 로그인 없이 찜을 추가하고 해제한다. |
 | 홈 화면 설치 | Web App Manifest, 앱 아이콘, HTTPS | 모바일 홈 화면에서 앱을 열 수 있게 한다. 매니페스트와 `apple-touch-icon`에 [앱 아이콘 설계](ui-flow.md#앱-아이콘)의 PNG를 사용한다. |
 | 웹 배너 광고 | Google AdSense 수동 디스플레이 광고 제안 | Astro 홈과 찜에 페이지별 반응형 광고 단위를 한 곳씩 배치한다. |
+| 재방문 분석 | Google Analytics 4 | 웹앱에는 Google 태그로 방문 데이터를 수집한다. 향후 네이티브 앱의 Firebase Analytics 데이터는 iOS 스트림으로 구분한다. |
 | 빌드·배포 | GitHub Actions | 검증된 데이터 스냅샷으로 정적 웹을 빌드하고 배포한다. 시트 동기화는 운영자 환경에서 먼저 검증한다. 예약 동기화는 CI 인증 방식이 정해진 뒤 적용한다. |
 | 호스팅 | Cloudflare Workers Static Assets, Wrangler | `dist/`를 `wrangler deploy`로 배포한다. Astro 어댑터나 요청을 처리하는 Worker 스크립트 없이 정적 파일을 제공한다. |
 
@@ -52,3 +53,10 @@
 - Google AdSense의 웹용 스크립트와 수동 반응형 디스플레이 광고 단위를 사용한다. 홈 배너와 찜 배너의 광고 단위 ID를 구분한다. 찜의 목록·캘린더 전환과 날짜 선택은 같은 광고 영역의 표시 상태에만 반영한다. 자동 광고는 끄고 UI 목업의 배너 위치를 사용한다. [Google 디스플레이 광고 단위](https://support.google.com/adsense/answer/9274025) · [Google 광고 자동 새로고침 정책](https://support.google.com/adsense/answer/1346295?hl=ko)
 - 운영 도메인을 AdSense에 등록해 심사를 받고, 발급된 광고 판매자 정보를 `public/ads.txt`로 배포해 사이트 루트에서 제공한다. 모바일 Safari와 아이폰 홈 화면에서 실행한 웹앱은 각각 광고 표시와 레이아웃을 확인한다. [AdSense 사이트 관리](https://support.google.com/adsense/answer/12131223)
 - 광고 도입 시 처리방침에 광고 제공업체와 실제 데이터 처리 방식, 쿠키·IP 주소 등 사용 기술을 명시한다. 찜 ID 목록은 광고 요청에 포함하지 않는다. [Google 게시자 개인정보 공개 정책](https://support.google.com/publisherpolicies/answer/10437794)
+
+## GA4 잔존율 측정
+
+- 운영 웹앱을 GA4 웹 데이터 스트림에 등록하고 측정 ID를 Astro 공통 레이아웃의 Google 태그에 연결한다. 속성 시간대는 `Asia/Seoul`로 설정한다. 네이티브 iOS 앱 출시 시 Firebase Analytics를 연결하고 웹과 iOS는 각 데이터 스트림을 기준으로 본다. [GA4 웹 태그 설정](https://support.google.com/analytics/answer/14183469?hl=ko) · [Firebase Analytics 시작하기](https://firebase.google.com/docs/analytics/get-started?hl=ko)
+- GA4의 코호트 탐색에서 진입 기준은 최초 방문, 재방문 기준은 웹의 `page_view`로 둔다. 일 단위·표준 계산·코호트 사용자 비율을 사용해 각 최초 방문 집단이 1일째(D1), 7일째(D7), 30일째(D30)에 다시 방문한 비율을 본다. 각 지표는 해당 날짜까지 관측이 끝난 집단으로 판단한다. [GA4 코호트 탐색](https://support.google.com/analytics/answer/9670133?hl=ko)
+- 찜 추가와 캘린더 열기는 별도 이벤트 `favorite_add`와 `favorites_calendar_view`로 집계해 기능 사용을 확인한다. 이벤트에는 찜 목록, 이메일, 상품 ID를 넣지 않는다. GA4가 재방문을 구분하는 분석 쿠키나 식별자는 실제 처리에 맞춰 처리방침에 안내하고, 측정 활성화 전에 적용할 동의 설정을 검토한다. [GA4 쿠키와 사용자 식별](https://developers.google.com/tag-platform/security/concepts/cookies) · [Google 태그 개인정보 설정](https://developers.google.com/tag-platform/security/guides/privacy)
+- 운영 측정을 시작하기 전에 테스트 환경의 DebugView에서 페이지 조회와 두 이벤트가 들어오는지 확인한다. 운영 코호트는 실제 방문이 쌓인 뒤 확인한다. [GA4 DebugView](https://support.google.com/analytics/answer/7201382?hl=ko)
