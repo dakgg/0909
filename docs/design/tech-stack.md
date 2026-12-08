@@ -35,6 +35,12 @@
 
 각 탭의 첫 행은 헤더이고 둘째 행은 SheetLoader 타입이다. 데이터는 3행부터 입력한다. 각 탭의 첫 열에 고정 ID를 둔다. `deals.product_id`는 `products.id`를, `deals.seller_id`는 `sellers.id`를 참조한다. 일정과 마지막 확인 시각은 한국 시간 기준 `yyyy-mm-dd hh:mm`으로 가져온다.
 
+### 앱 버전과 공구 데이터 갱신
+
+- 홈 화면에 추가한 웹앱은 현재 사이트를 열기 때문에 시트 변경분을 SheetLoader로 가져와 정적 웹에 배포하면 다음 접속이나 새로고침 때 새 공구 내용을 표시한다. [Apple의 웹앱 설치 안내](https://support.apple.com/guide/iphone/open-as-web-app-iphea86e5236/ios)
+- 향후 App Store에 앱을 배포한다면, 앱이 실행되거나 새로고침될 때 Cloudflare에 게시된 `deals.json`을 HTTPS로 읽고 기존 화면에 표시하도록 처음부터 설계한다. 공구 추가, 가격·마감일 변경, 품절 처리는 데이터 재배포로 반영한다. 앱 기능이나 실행 코드를 바꾸는 변경은 새 앱 버전으로 제출한다. [App Review 지침 2.5.2](https://developer.apple.com/app-store/review/guidelines/#software-requirements)
+- 이미 배포된 앱도 새 데이터를 읽을 수 있도록 공개 JSON의 필드와 타입을 호환되게 유지한다. 찜이 이어지도록 공구의 고정 ID를 보존한다.
+
 ## 첫 버전 운영 기준
 
 - 운영자는 인스타그램 셀러의 공개 공지를 확인해 시트에 직접 등록한다. 방문자는 로그인 없이 정적 페이지에서 공구를 찾고 셀러의 공지나 구매 페이지로 이동한다.
