@@ -10,7 +10,7 @@
 | 데이터 변환 | Node.js 스크립트, TypeScript, Zod | SheetLoader가 생성한 CSV에서 공개 필드만 선택해 검증하고 `deals.json`으로 변환한다. 정적 HTML 생성과 브라우저 검색에서 이 데이터를 공통으로 사용한다. |
 | 찜 | `localStorage` | 고정 공구 ID 배열만 저장한다. 목록과 상세에서 로그인 없이 찜을 추가하고 해제한다. |
 | 홈 화면 설치 | Web App Manifest, 앱 아이콘, HTTPS | 모바일 홈 화면에서 앱을 열 수 있게 한다. 매니페스트와 `apple-touch-icon`에 [앱 아이콘 설계](ui-flow.md#앱-아이콘)의 PNG를 사용한다. |
-| 웹 배너 광고 | Google AdSense 수동 디스플레이 광고 제안 | Astro 홈에 반응형 광고 단위를 한 곳에 삽입한다. |
+| 웹 배너 광고 | Google AdSense 수동 디스플레이 광고 제안 | Astro 홈과 찜에 페이지별 반응형 광고 단위를 한 곳씩 배치한다. |
 | 빌드·배포 | GitHub Actions | 검증된 데이터 스냅샷으로 정적 웹을 빌드하고 배포한다. 시트 동기화는 운영자 환경에서 먼저 검증한다. 예약 동기화는 CI 인증 방식이 정해진 뒤 적용한다. |
 | 호스팅 | Cloudflare Workers Static Assets, Wrangler | `dist/`를 `wrangler deploy`로 배포한다. Astro 어댑터나 요청을 처리하는 Worker 스크립트 없이 정적 파일을 제공한다. |
 
@@ -49,6 +49,6 @@
 
 ## 배너 광고 연동안
 
-- Google AdSense의 웹용 스크립트와 수동 반응형 디스플레이 광고 단위 하나를 Astro 홈에 삽입한다. 자동 광고는 끄고 UI 목업의 배너 위치를 사용한다. [Google 디스플레이 광고 단위](https://support.google.com/adsense/answer/9274025)
+- Google AdSense의 웹용 스크립트와 수동 반응형 디스플레이 광고 단위를 사용한다. 홈 배너와 찜 배너의 광고 단위 ID를 구분한다. 찜의 목록·캘린더 전환과 날짜 선택은 같은 광고 영역의 표시 상태에만 반영한다. 자동 광고는 끄고 UI 목업의 배너 위치를 사용한다. [Google 디스플레이 광고 단위](https://support.google.com/adsense/answer/9274025) · [Google 광고 자동 새로고침 정책](https://support.google.com/adsense/answer/1346295?hl=ko)
 - 운영 도메인을 AdSense에 등록해 심사를 받고, 발급된 광고 판매자 정보를 `public/ads.txt`로 배포해 사이트 루트에서 제공한다. 모바일 Safari와 아이폰 홈 화면에서 실행한 웹앱은 각각 광고 표시와 레이아웃을 확인한다. [AdSense 사이트 관리](https://support.google.com/adsense/answer/12131223)
 - 광고 도입 시 처리방침에 광고 제공업체와 실제 데이터 처리 방식, 쿠키·IP 주소 등 사용 기술을 명시한다. 찜 ID 목록은 광고 요청에 포함하지 않는다. [Google 게시자 개인정보 공개 정책](https://support.google.com/publisherpolicies/answer/10437794)
