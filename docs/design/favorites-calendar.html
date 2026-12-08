@@ -3,6 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="gonggumoah-ga4-id" content="">
   <title>공구모아 · 찜 캘린더</title>
   <style>
     :root { color-scheme: light; font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif; color: #172d25; background: #f1f0ea; }
@@ -112,8 +113,10 @@
     <p id="detail-info" class="muted"></p>
     <form method="dialog"><button>닫기</button></form>
   </dialog>
+  <script src="retention-analytics.js"></script>
   <script>
     const byId = (id) => document.getElementById(id);
+    const analytics = window.gonggumoahAnalytics;
     const koreaDate = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Asia/Seoul', year: 'numeric', month: '2-digit', day: '2-digit' });
     const labelDate = new Intl.DateTimeFormat('ko-KR', { timeZone: 'UTC', month: 'long', day: 'numeric', weekday: 'long' });
     const today = koreaDate.format(new Date());
@@ -163,7 +166,10 @@
 
     function toggleFavorite(deal, focusTarget) {
       if (favorites.has(deal.id)) favorites.delete(deal.id);
-      else favorites.add(deal.id);
+      else {
+        favorites.add(deal.id);
+        analytics?.track('favorite_add');
+      }
       try { localStorage.setItem(storageKey, JSON.stringify([...favorites])); canPersist = true; }
       catch { canPersist = false; }
       render();
@@ -271,22 +277,28 @@
       renderCalendar(saved);
     }
 
+    const calendarVisible = () => !byId('favorites').hidden && !byId('calendar-view').hidden;
+
     function showSection(section) {
+      const wasVisible = calendarVisible();
       for (const id of ['home', 'favorites']) {
         const active = id === section;
         byId(id).hidden = !active;
         if (active) byId(`${id}-tab`).setAttribute('aria-current', 'page');
         else byId(`${id}-tab`).removeAttribute('aria-current');
       }
+      if (!wasVisible && calendarVisible()) analytics?.track('favorites_calendar_view');
     }
 
     function showView(view) {
+      const wasVisible = calendarVisible();
       const calendar = view === 'calendar';
       byId('calendar-view').hidden = !calendar;
       byId('list').hidden = calendar;
       byId('calendar-button').setAttribute('aria-pressed', String(calendar));
       byId('list-button').setAttribute('aria-pressed', String(!calendar));
       updateBanner();
+      if (!wasVisible && calendarVisible()) analytics?.track('favorites_calendar_view');
     }
 
     function moveMonth(amount) {
@@ -307,6 +319,10 @@
       selected = today;
       month = today.slice(0, 7);
       renderCalendar(favoriteDeals());
+    });
+    // The site consent UI supplies an updated true/false choice through this event.
+    window.addEventListener('gonggumoah:analytics-consent', ({ detail }) => {
+      if (analytics?.setConsent(detail) && calendarVisible()) analytics.track('favorites_calendar_view');
     });
     render();
   </script>

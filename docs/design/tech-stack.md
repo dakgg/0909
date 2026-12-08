@@ -60,3 +60,13 @@
 - GA4의 코호트 탐색에서 진입 기준은 최초 방문, 재방문 기준은 웹의 `page_view`로 둔다. 일 단위·표준 계산·코호트 사용자 비율을 사용해 각 최초 방문 집단이 1일째(D1), 7일째(D7), 30일째(D30)에 다시 방문한 비율을 본다. 각 지표는 해당 날짜까지 관측이 끝난 집단으로 판단한다. [GA4 코호트 탐색](https://support.google.com/analytics/answer/9670133?hl=ko)
 - 찜 추가와 캘린더 열기는 별도 이벤트 `favorite_add`와 `favorites_calendar_view`로 집계해 기능 사용을 확인한다. 이벤트에는 찜 목록, 이메일, 상품 ID를 넣지 않는다. GA4가 재방문을 구분하는 분석 쿠키나 식별자는 실제 처리에 맞춰 처리방침에 안내하고, 측정 활성화 전에 적용할 동의 설정을 검토한다. [GA4 쿠키와 사용자 식별](https://developers.google.com/tag-platform/security/concepts/cookies) · [Google 태그 개인정보 설정](https://developers.google.com/tag-platform/security/guides/privacy)
 - 운영 측정을 시작하기 전에 테스트 환경의 DebugView에서 페이지 조회와 두 이벤트가 들어오는지 확인한다. 운영 코호트는 실제 방문이 쌓인 뒤 확인한다. [GA4 DebugView](https://support.google.com/analytics/answer/7201382?hl=ko)
+
+### 프로토타입 연결
+
+[찜 캘린더 프로토타입](favorites-calendar.html)은 [GA4 이벤트 코드](retention-analytics.js)를 사용한다. HTTP(S)로 열고 테스트용 GA4 측정 ID를 `gonggumoah-ga4-id` 메타 태그에 지정한 뒤, 사이트의 동의 UI가 선택을 전달할 때 수집이 시작된다. 이벤트 코드에서 광고 동의 상태는 수정하지 않는다.
+
+```js
+window.dispatchEvent(new CustomEvent('gonggumoah:analytics-consent', { detail: true }));
+```
+
+동의 철회 시 `detail: false`를 전달한다. 프로토타입의 측정 ID는 비워 둔다. 실제 도입 시 운영 측정 ID와 사용자 동의 UI를 연결한다. [Google 웹 동의 설정](https://developers.google.com/tag-platform/security/guides/consent)
