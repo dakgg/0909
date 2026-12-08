@@ -18,12 +18,22 @@
 
 ## 동기화와 배포
 
-1. 공구 프로젝트용 `sheet.json`에 대상 시트를 지정한다. SheetLoader는 `SHEET_CONFIG_DIR`에서 설정과 읽기 전용 OAuth 인증을 읽고, `run.sh --output`으로 지정한 작업 폴더에 탭별 CSV를 내보낸다. 실행마다 새 출력 폴더를 사용해 이전 실행의 CSV가 섞이지 않게 한다. 공구 탭의 첫 열은 고정 ID로 둔다. 기준은 `../word/SheetLoader`의 실행·출력 규칙이다.
-2. TypeScript 변환기가 공구 탭의 CSV를 검증하고 공개용 `deals.json`을 생성한다. 고정 ID, 상품명, 브랜드, 카테고리, 셀러 계정, 인스타그램 원문 URL, 구매 URL, 시작·마감 일정, 가격, 품절 여부, 마지막 확인 시점 중 해당 행에 확인된 공개값만 포함한다. 필수값 누락, ID 중복, 잘못된 날짜나 링크가 있으면 문제가 있는 행을 기록하고 배포를 중단한다. 배포 입력에는 검증된 공개 데이터만 전달한다.
+1. 공구 프로젝트용 `sheet.json`에 대상 시트를 지정한다. SheetLoader는 `SHEET_CONFIG_DIR`에서 설정과 읽기 전용 OAuth 인증을 읽고, `run.sh --output`으로 지정한 작업 폴더에 탭별 CSV를 내보낸다. 실행마다 새 출력 폴더를 사용해 이전 실행의 CSV가 섞이지 않게 한다. 기준은 `../word/SheetLoader`의 실행·출력 규칙이다.
+2. TypeScript 변환기가 `deals.csv`에 상품과 셀러 정보를 ID로 연결하고 공개용 `deals.json`을 생성한다. 데이터에 확인된 공개 필드만 포함한다. 필수값 누락, 중복 ID, 존재하지 않는 상품·셀러 참조, 잘못된 날짜나 링크가 있으면 문제가 있는 행을 기록하고 배포를 중단한다. 배포 입력에는 검증된 공개 데이터만 전달한다.
 3. Astro가 같은 데이터로 목록과 `/deals/<id>/` 상세 HTML을 생성한다. 브라우저는 같은 사이트의 정적 JSON으로 검색과 필터를 적용한다. 오늘 오픈·마감과 진행 상태는 한국 시간(`Asia/Seoul`) 기준으로 접속 시 계산한다.
 4. CI가 검증과 빌드를 통과한 결과물만 Cloudflare에 배포한다. 운영 배포 작업은 동시에 실행되지 않도록 설정한다. 시트 조회·변환·빌드가 실패하면 직전 배포본이 계속 서비스된다.
 
 참조 버전의 SheetLoader는 첫 실행에 브라우저에서 Google 로그인을 요청하고 토큰을 로컬에 캐시한다. 초기에는 공구 프로젝트용 설정과 OAuth 자격 증명을 운영자 환경에 두고 동기화를 검증한다. GitHub Actions에서 시트까지 자동으로 읽으려면 SheetLoader에 적용할 비대화형 인증과 도구 버전 고정 방식을 먼저 확정한다.
+
+### 구글 시트 탭과 필드
+
+| 탭 | 행의 단위 | 필드 |
+| --- | --- | --- |
+| `deals` | 셀러가 여는 공구 한 건 | `id`, `product_id`, `seller_id`, `instagram_post_url`, `purchase_url`, `starts_at`, `ends_at`, `price_krw`, `sold_out`, `verified_at` |
+| `products` | 상품 한 개 | `id`, `name`, `brand`, `category` |
+| `sellers` | 셀러 한 명 또는 판매처 한 곳 | `id`, `name`, `instagram_handle`, `instagram_url` |
+
+각 탭의 첫 행은 헤더이고 둘째 행은 SheetLoader 타입이다. 데이터는 3행부터 입력한다. 각 탭의 첫 열에 고정 ID를 둔다. `deals.product_id`는 `products.id`를, `deals.seller_id`는 `sellers.id`를 참조한다. 일정과 마지막 확인 시각은 한국 시간 기준 `yyyy-mm-dd hh:mm`으로 가져온다.
 
 ## 첫 버전 운영 기준
 
