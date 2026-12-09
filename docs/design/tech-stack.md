@@ -7,7 +7,7 @@
 | 웹 | Astro 정적 빌드, TypeScript, CSS | 홈, 찜, 공구 상세를 정적 HTML로 생성한다. 검색, 필터, 찜, 일정 상태 계산은 브라우저의 TypeScript로 처리한다. |
 | 개발·빌드 | Node.js 24 LTS, npm | 로컬과 CI에서 같은 Node.js 버전을 사용하고 `package-lock.json`과 `npm ci`로 의존성을 고정한다. |
 | 공구 원본 | Google Sheets, SheetLoader | 운영자가 공구 전용 시트를 수정한다. `SheetLoader/`에 `word`와 같은 .NET 9 도구를 Git 서브모듈로 고정해 탭별 CSV를 가져온다. |
-| 데이터 변환 | Node.js 스크립트, TypeScript, Zod | SheetLoader가 생성한 CSV에서 공개 필드만 선택해 검증하고 `deals.json`으로 변환한다. 정적 HTML 생성과 브라우저 검색에서 이 데이터를 공통으로 사용한다. |
+| 웹 데이터 패키징 | Node.js, SheetEncryptor | `package-web-data` 명령으로 운영 CSV 세 개를 암호화해 웹 정적 자산 폴더 `public/data/`에 넣는다. `version.txt`에 데이터 버전과 파일별 SHA-256을 기록한다. |
 | 찜 | `localStorage` | 고정 공구 ID 배열만 저장한다. 목록과 상세에서 로그인 없이 찜을 추가하고 해제한다. |
 | 홈 화면 설치 | Web App Manifest, 앱 아이콘, HTTPS | 모바일 홈 화면에서 앱을 열 수 있게 한다. 매니페스트와 `apple-touch-icon`에 [앱 아이콘 설계](ui-flow.md#앱-아이콘)의 PNG를 사용한다. |
 | 웹 배너 광고 | Google AdSense 수동 디스플레이 광고 제안 | Astro 홈과 찜에 페이지별 반응형 광고 단위를 한 곳씩 배치한다. |
@@ -20,8 +20,8 @@
 ## 동기화와 배포
 
 1. `env/sheet.json`에 공구모아 운영 스프레드시트 한 개를 지정한다. `./scripts/sync-sheets.sh`를 실행하면 SheetLoader가 읽기 전용 OAuth 인증으로 운영 스프레드시트의 데이터를 읽고 `data/`의 탭별 CSV를 갱신한다.
-2. TypeScript 변환기가 `deals.csv`에 상품과 셀러 정보를 ID로 연결하고 공개용 `deals.json`을 생성한다. 데이터에 확인된 공개 필드만 포함한다. 필수값 누락, 중복 ID, 존재하지 않는 상품·셀러 참조, 잘못된 날짜나 링크가 있으면 문제가 있는 행을 기록하고 배포를 중단한다. 배포 입력에는 검증된 공개 데이터만 전달한다.
-3. Astro가 같은 데이터로 목록과 `/deals/<id>/` 상세 HTML을 생성한다. 브라우저는 같은 사이트의 정적 JSON으로 검색과 필터를 적용한다. 오늘 오픈·마감과 진행 상태는 한국 시간(`Asia/Seoul`) 기준으로 접속 시 계산한다.
+2. 패키징 명령이 `deals.csv`, `products.csv`, `sellers.csv`의 공개 열 구성을 확인하고 암호화된 웹 자산을 생성한다. 데이터 검증 단계에서는 필수값 누락, 중복 ID, 존재하지 않는 상품·셀러 참조, 잘못된 날짜나 링크를 검출한다.
+3. 웹앱은 `/data/version.txt`의 파일 해시를 저장된 값과 비교하고 바뀐 파일을 읽도록 구성한다. 복호화된 테이블의 고정 ID로 공구와 상품·셀러를 연결해 목록, 검색과 상세 화면에 사용한다. 오늘 오픈·마감과 진행 상태는 한국 시간(`Asia/Seoul`) 기준으로 접속 시 계산한다.
 4. CI가 검증과 빌드를 통과한 결과물만 Cloudflare에 배포한다. 운영 배포 작업은 동시에 실행되지 않도록 설정한다. 시트 조회·변환·빌드가 실패하면 직전 배포본이 계속 서비스된다.
 
 ### 로컬 시트 동기화
@@ -36,7 +36,15 @@ Google Sheets API를 사용하는 데스크톱 앱 OAuth 클라이언트 파일�
 
 CSV는 `data/deals.csv`, `data/products.csv`, `data/sellers.csv`에 보관한다. SheetLoader가 내보내기를 마치면 내용이 바뀐 CSV를 교체한다. 데이터 행이 비어 있는 탭의 기존 CSV는 제거한다. 시트 ID와 인증 정보가 들어 있는 `env/`와 생성된 CSV는 로컬에 보관한다. GitHub Actions에서 시트까지 자동으로 읽으려면 비대화형 인증을 먼저 정한다.
 
-현재 SheetLoader는 CSV를 내보낸다. 배포용 `version.txt`는 별도 SheetUploader의 패키징 단계에서 생성한다. 웹과 iOS가 공개용 `deals.json`을 받는 경우에는 해당 파일 URL의 HTTP `ETag`로 다운로드 여부를 판단한다.
+### 웹 데이터 패키징
+
+```sh
+./scripts/package-web-data.mjs
+```
+
+이 명령은 `data/`의 CSV를 로컬에서 읽고 AES로 암호화한 `.dat` 파일을 `public/data/<패키지 해시>/`에 저장한다. 웹에서는 `/data/version.txt`를 요청하고, `/data/<hash>/<sheets 항목의 path>`로 바뀐 파일을 가져온다. 각 파일의 해시도 `sheets`에 들어 있다. 패키징이 성공한 뒤 루트 버전 파일을 갱신하고, 데이터가 같으면 이전 패키지를 그대로 사용한다. 클라우드에 게시할 때는 별도 `SheetUploader`에 패키지 폴더와 저장소 목적지를 지정한다.
+
+첫 로컬 실행에서 웹 전용 키와 IV를 `env/web-data-encryption.json`에 만든다. 자동화 환경에서는 같은 키와 IV를 `SHEET_CSV_AES_KEY`와 `SHEET_CSV_AES_IV`에 각각 32자리 16진수로 전달할 수 있다. 암호화 설정과 생성된 데이터는 로컬에 저장한다. 현재 프로토타입에 배포 파일을 복호화해 읽는 기능은 구현 전이다.
 
 ### 구글 시트 탭과 필드
 
@@ -51,8 +59,8 @@ CSV는 `data/deals.csv`, `data/products.csv`, `data/sellers.csv`에 보관한다
 ### 앱 버전과 공구 데이터 갱신
 
 - 홈 화면에 추가한 웹앱은 현재 사이트를 열기 때문에 시트 변경분을 SheetLoader로 가져와 정적 웹에 배포하면 다음 접속이나 새로고침 때 새 공구 내용을 표시한다. [Apple의 웹앱 설치 안내](https://support.apple.com/guide/iphone/open-as-web-app-iphea86e5236/ios)
-- 향후 App Store에 앱을 배포한다면, 앱이 실행되거나 새로고침될 때 Cloudflare에 게시된 `deals.json`을 HTTPS로 읽고 기존 화면에 표시하도록 처음부터 설계한다. 공구 추가, 가격·마감일 변경, 품절 처리는 데이터 재배포로 반영한다. 앱 기능이나 실행 코드를 바꾸는 변경은 새 앱 버전으로 제출한다. [App Review 지침 2.5.2](https://developer.apple.com/app-store/review/guidelines/#software-requirements)
-- 이미 배포된 앱도 새 데이터를 읽을 수 있도록 공개 JSON의 필드와 타입을 호환되게 유지한다. 찜이 이어지도록 공구의 고정 ID를 보존한다.
+- 향후 App Store에 앱을 배포한다면, 앱이 실행되거나 새로고침될 때 Cloudflare에 게시된 `/data/version.txt`를 HTTPS로 확인하고 바뀐 데이터 파일을 기존 화면에 표시하도록 설계한다. 공구 추가, 가격·마감일 변경, 품절 처리는 데이터 재배포로 반영한다. 앱 기능이나 실행 코드를 바꾸는 변경은 새 앱 버전으로 제출한다. [App Review 지침 2.5.2](https://developer.apple.com/app-store/review/guidelines/#software-requirements)
+- 이미 배포된 앱도 새 데이터를 읽을 수 있도록 테이블의 필드와 타입을 호환되게 유지한다. 찜이 이어지도록 공구의 고정 ID를 보존한다.
 
 ## 첫 버전 운영 기준
 
