@@ -1,0 +1,3 @@
+[submodule "SheetLoader"]
+	path = SheetLoader
+	url = https://github.com/dakgg/SheetLoader.git
