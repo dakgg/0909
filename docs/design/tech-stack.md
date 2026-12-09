@@ -34,7 +34,9 @@ Google Sheets API를 사용하는 데스크톱 앱 OAuth 클라이언트 파일�
 ./scripts/sync-sheets.sh
 ```
 
-출력 위치는 실행 끝에 표시된다. `.sheetloader-output/` 아래에 실행별 `deals.csv`, `products.csv`, `sellers.csv`가 생긴다. 시트 ID와 인증 정보가 들어 있는 `env/`와 출력 폴더는 로컬에 둔다. GitHub Actions에서 시트까지 자동으로 읽으려면 비대화형 인증을 먼저 정한다.
+출력 위치는 실행 끝에 표시된다. `.sheetloader-output/` 아래에 실행별 `deals.csv`, `products.csv`, `sellers.csv`, `_version_.txt`가 생긴다. 시트 ID와 인증 정보가 들어 있는 `env/`와 출력 폴더는 로컬에 둔다. GitHub Actions에서 시트까지 자동으로 읽으려면 비대화형 인증을 먼저 정한다.
+
+`_version_.txt`는 전체 출력의 `hash`와 탭별 CSV의 `file.hash`를 담은 JSON이다. 생성 시각은 비교에서 제외되므로 전체 해시로 출력이 바뀌었는지 확인하고, 파일별 해시로 어느 CSV가 바뀌었는지 확인할 수 있다. 웹과 iOS가 공개용 `deals.json`을 받는 경우에는 해당 파일 URL의 HTTP `ETag`로 다운로드 여부를 판단한다.
 
 ### 구글 시트 탭과 필드
 
