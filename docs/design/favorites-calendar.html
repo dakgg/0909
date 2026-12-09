@@ -4,69 +4,37 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="gonggumoah-ga4-id" content="">
-  <title>공구모아 · 찜 캘린더</title>
-  <style>
-    :root { color-scheme: light; font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif; color: #172d25; background: #f1f0ea; }
-    * { box-sizing: border-box; }
-    body { margin: 0; }
-    button { color: inherit; font: inherit; cursor: pointer; }
-    button:focus-visible { outline: 2px solid #235b47; outline-offset: 2px; }
-    button[aria-pressed="true"] { font-weight: 700; }
-    [hidden] { display: none !important; }
-    .app { max-width: 430px; min-height: 100svh; margin: auto; background: #fff; display: flex; flex-direction: column; }
-    header, main { padding-inline: 18px; }
-    header { display: flex; align-items: center; gap: 9px; padding-block: 17px; border-bottom: 1px solid #e3e9e3; font-size: 18px; }
-    header img { width: 28px; height: 28px; border-radius: 7px; }
-    main { flex: 1; padding-block: 21px 24px; }
-    h1 { margin: 0 0 5px; font-size: 29px; line-height: 1.2; }
-    h2 { margin: 0; font-size: 18px; }
-    p { margin: 0; }
-    .muted { color: #53685e; font-size: 14px; }
-    .switch { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; margin: 17px 0; padding: 3px; border-radius: 11px; background: #edf2ed; }
-    .switch button, nav button { min-height: 44px; border: 0; background: transparent; color: #53685e; }
-    .switch button[aria-pressed="true"] { background: white; color: #235b47; border-radius: 9px; box-shadow: 0 1px 3px #172d251a; }
-    .calendar { border: 1px solid #dce6dc; padding: 9px; border-radius: 15px; }
-    .month { display: flex; align-items: center; justify-content: space-between; gap: 4px; margin-bottom: 5px; }
-    .month strong { font-size: 18px; white-space: nowrap; }
-    .month button { min-width: 36px; min-height: 44px; border: 0; background: none; font-weight: 700; }
-    .month button:last-child { color: #235b47; padding-inline: 8px; }
-    .grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); text-align: center; }
-    .weekday { padding-bottom: 7px; color: #53685e; font-size: 12px; }
-    .day { min-width: 0; min-height: 45px; border: 0; border-radius: 9px; background: transparent; display: grid; place-content: center; gap: 3px; font-size: 14px; }
-    .day[aria-current="date"] { color: #235b47; box-shadow: inset 0 0 0 1px #a3b9ab; }
-    .day[aria-pressed="true"] { background: #235b47; color: #fff; }
-    .marks { display: flex; gap: 4px; justify-content: center; align-items: center; min-height: 6px; }
-    .mark { display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: #35735b; }
-    .mark.close { background: #a3472e; border-radius: 1px; }
-    .day[aria-pressed="true"] .mark { background: #baf2cd; }
-    .day[aria-pressed="true"] .mark.close { background: #ffc3a6; }
-    .legend { display: flex; gap: 15px; margin: 10px 2px 18px; }
-    .legend span { display: inline-flex; align-items: center; gap: 5px; }
-    .cards { display: grid; gap: 8px; margin-top: 10px; }
-    .row { display: flex; align-items: center; min-width: 0; gap: 6px; padding: 8px 8px 8px 12px; border: 1px solid #dce6dc; border-radius: 12px; }
-    .details { flex: 1; min-width: 0; text-align: left; padding: 3px 0; border: 0; background: none; display: grid; gap: 3px; }
-    .details b { font-size: 15px; }
-    .details span { font-size: 13px; color: #53685e; }
-    .heart { flex: 0 0 44px; min-height: 44px; border: 0; border-radius: 8px; background: #edf3ed; color: #235b47; font-size: 22px; }
-    .empty { padding: 13px 0 3px; }
-    .banner { margin-top: 18px; padding: 12px 14px; min-height: 70px; background: #f5f1e7; border: 1px solid #ded4ba; border-radius: 12px; color: #594726; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
-    .banner div { display: grid; gap: 3px; }
-    .banner span { font-size: 12px; }
-    nav { position: sticky; bottom: 0; display: grid; grid-template-columns: 1fr 1fr; border-top: 1px solid #e3e9e3; background: #fff; padding: 2px 0 max(2px, env(safe-area-inset-bottom)); }
-    nav button[aria-current="page"] { color: #235b47; font-weight: 700; }
-    dialog { margin: auto; width: min(370px, calc(100% - 34px)); padding: 19px; border: 1px solid #dce6dc; border-radius: 15px; color: inherit; }
-    dialog::backdrop { background: #172d2566; }
-    dialog p { margin-top: 8px; }
-    dialog button { margin-top: 12px; min-height: 44px; padding-inline: 14px; border: 0; border-radius: 9px; background: #235b47; color: white; }
-  </style>
+  <title>공구모아 · 프로토타입</title>
+  <link rel="stylesheet" href="favorites-calendar.css">
 </head>
 <body>
-  <div class="app">
-    <header><img src="app-icon/icon-192.png" alt=""><strong>공구모아</strong></header>
+  <div class="app calendar-screen">
+    <header>
+      <div class="brand"><img src="app-icon/icon-192.png" alt=""><strong>공구모아</strong></div>
+      <button id="service-button" class="service-button" type="button" hidden>서비스 정보</button>
+    </header>
     <main>
       <section id="home" hidden>
-        <h1>공구 둘러보기</h1>
-        <p class="muted">찜을 누르면 일정이 내 캘린더에 표시됩니다.</p>
+        <h1>오늘의 공구</h1>
+        <p id="today-label" class="muted"></p>
+        <label class="search">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4 4"/></svg>
+          <input id="search" type="search" placeholder="상품명이나 브랜드로 검색" aria-label="상품명이나 브랜드로 검색">
+        </label>
+        <div id="filters" class="filters" role="group" aria-label="일정 필터">
+          <button class="pill" type="button" data-filter="all" aria-pressed="true">전체</button>
+          <button class="pill" type="button" data-filter="today-open" aria-pressed="false">오늘 오픈</button>
+          <button class="pill" type="button" data-filter="today-close" aria-pressed="false">오늘 마감</button>
+          <button class="pill" type="button" data-filter="active" aria-pressed="false">진행 중</button>
+          <button class="pill" type="button" data-filter="upcoming" aria-pressed="false">오픈 예정</button>
+        </div>
+        <select id="category" class="category" aria-label="카테고리">
+          <option value="">카테고리</option>
+          <option>주방</option>
+          <option>육아</option>
+          <option>식품</option>
+        </select>
+        <h2 id="home-results">전체 공구</h2>
         <div id="all-deals" class="cards"></div>
       </section>
       <section id="favorites">
@@ -104,14 +72,64 @@
       </section>
     </main>
     <nav aria-label="하단 탐색">
-      <button id="home-tab" type="button">홈</button>
-      <button id="favorites-tab" type="button" aria-current="page">찜</button>
+      <button id="home-tab" type="button"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m3 10 9-8 9 8v11H3z"/></svg>홈</button>
+      <button id="favorites-tab" type="button" aria-current="page"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.8 5.8a5.2 5.2 0 0 0-7.4 0L12 7.2l-1.4-1.4a5.2 5.2 0 0 0-7.4 7.4l1.4 1.4L12 22l7.4-7.4 1.4-1.4a5.2 5.2 0 0 0 0-7.4z"/></svg>찜</button>
     </nav>
   </div>
-  <dialog id="detail" aria-labelledby="detail-heading">
-    <h2 id="detail-heading"></h2>
-    <p id="detail-info" class="muted"></p>
-    <form method="dialog"><button>닫기</button></form>
+  <dialog id="detail" class="screen-dialog" aria-labelledby="detail-heading">
+    <div class="dialog-bar">
+      <button class="dialog-back" type="button" data-close aria-label="뒤로"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12H3m8-8-8 8 8 8"/></svg></button>
+      <strong>공구 상세</strong>
+      <button id="detail-heart" class="heart" type="button"></button>
+    </div>
+    <div class="dialog-content">
+      <div id="detail-art"></div>
+      <span id="detail-status" class="pill"></span>
+      <h2 id="detail-heading"></h2>
+      <p id="detail-info" class="muted"></p>
+      <p id="detail-price" class="price"></p>
+      <dl class="schedule">
+        <div><dt>오픈</dt><dd id="detail-start"></dd></div>
+        <div><dt>마감</dt><dd id="detail-end"></dd></div>
+      </dl>
+      <p id="detail-checked" class="checked muted"></p>
+      <button id="purchase" class="action primary" type="button">구매하러 가기</button>
+      <button id="instagram" class="action secondary outline" type="button">인스타그램에서 보기 ↗</button>
+      <p id="detail-message" class="muted" role="status" hidden>예시 공구에는 실제 링크가 연결되어 있지 않아요.</p>
+      <div class="detail-links">
+        <button class="text-button" type="button" data-info="privacy">개인정보 처리방침</button>
+        <button class="text-button" type="button" data-info="support">문의</button>
+      </div>
+    </div>
+  </dialog>
+  <dialog id="service-menu" class="sheet" aria-labelledby="service-title">
+    <div class="sheet-title">
+      <h2 id="service-title">서비스 정보</h2>
+      <button class="text-button" type="button" data-close>닫기</button>
+    </div>
+    <button class="sheet-link" type="button" data-info="privacy"><strong>개인정보 처리방침</strong><span class="muted">찜 저장 방식과 개인정보 안내</span><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button>
+    <button class="sheet-link" type="button" data-info="support"><strong>문의</strong><span class="muted">운영팀 연락처와 공구 정보 수정 요청</span><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button>
+  </dialog>
+  <dialog id="info" class="screen-dialog" aria-labelledby="privacy-heading">
+    <div class="dialog-bar">
+      <button id="info-back" class="dialog-back" type="button" aria-label="뒤로"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12H3m8-8-8 8 8 8"/></svg></button>
+      <strong>서비스 정보</strong>
+    </div>
+    <div class="dialog-content">
+      <section id="privacy" aria-label="개인정보 처리방침">
+        <h1 id="privacy-heading">개인정보 처리방침</h1>
+        <div class="info-group"><h2>찜 목록 저장</h2><p class="muted">찜한 공구는 사용 중인 브라우저에 저장됩니다. 찜을 해제하거나 사이트 데이터를 지워 삭제할 수 있습니다.</p></div>
+        <div class="info-group"><h2>광고와 개인정보</h2><p class="muted">광고 제공 과정의 데이터 처리 방식은 광고 도입 시 실제 설정에 맞춰 안내합니다.</p></div>
+        <div class="info-group"><h2>개인정보 문의</h2><p class="muted">개인정보 처리와 관련된 문의는 서비스 문의 페이지를 참고해 주세요.</p></div>
+        <button id="privacy-support" class="action secondary" type="button">문의 페이지 열기</button>
+      </section>
+      <section id="support" aria-label="문의" hidden>
+        <h1 id="support-heading">문의</h1>
+        <div class="info-group"><h2>공구 정보 정정·삭제 요청</h2><p class="muted">공구의 주소와 수정이 필요한 내용을 알려주세요. 구매, 배송, 환불은 해당 판매처에 문의해 주세요.</p></div>
+        <div class="info-group"><h2>개인정보 및 서비스 문의</h2><p class="muted">공식 문의처는 서비스 공개 시 안내합니다.</p></div>
+        <p class="action secondary">support@example.com (예시)</p>
+      </section>
+    </div>
   </dialog>
   <script src="retention-analytics.js"></script>
   <script>
@@ -130,16 +148,26 @@
 
     // Preview records shift with today's date so the interaction stays explorable.
     const deals = [
-      ['sample-01', '내열 유리 밀폐용기 세트', '샘플 키친', 0, 2],
-      ['sample-02', '스트라이프 키즈 잠옷', '샘플 키즈', -2, 0],
-      ['sample-03', '미니 무쇠 냄비', '샘플 리빙', 2, 5],
-      ['sample-04', '제주 감귤 3kg', '샘플 마켓', 0, 0],
-      ['sample-05', '어린이 그림책 5권 세트', '샘플 북스', null, 4],
-    ].map(([id, name, seller, from, to]) => ({
-      id, name, seller,
+      ['sample-01', '내열 유리 밀폐용기 세트', '샘플 키친', 'sosohan.table', '주방', 29900, 0, 2],
+      ['sample-02', '스트라이프 키즈 잠옷', '샘플 키즈', 'daily.kids', '육아', 18900, -2, 0],
+      ['sample-03', '미니 무쇠 냄비', '샘플 리빙', 'warm.kitchen', '주방', 39900, 2, 5],
+      ['sample-04', '제주 노지 감귤 3kg', '샘플 마켓', 'jeju.harvest', '식품', 15900, 0, 0],
+      ['sample-05', '어린이 그림책 5권 세트', '샘플 북스', 'sample.books', '육아', 24900, null, 4],
+    ].map(([id, name, seller, account, category, price, from, to], index) => ({
+      id, name, seller, account, category, price,
+      photo: index < 4 ? id : null,
       starts: from === null ? null : offsetDate(today, from),
       ends: offsetDate(today, to),
     }));
+    const matchesSchedule = {
+      all: () => true,
+      'today-open': (deal) => deal.starts === today,
+      'today-close': (deal) => deal.ends === today,
+      active: (deal) => deal.starts && deal.starts <= today && today <= deal.ends,
+      upcoming: (deal) => deal.starts > today,
+    };
+    const statusLabels = { 'today-open': '오늘 오픈', 'today-close': '오늘 마감', upcoming: '오픈 예정', active: '진행 중', ended: '마감', unknown: '일정 미정' };
+    const number = new Intl.NumberFormat('ko-KR');
 
     const storageKey = 'gonggumoah-calendar-preview-favorites';
     let canPersist = true;
@@ -158,13 +186,16 @@
     const favorites = initialFavorites();
     let selected = today;
     let month = today.slice(0, 7);
+    let filter = 'all';
+    let currentDetail;
+    const infoHistory = [];
     const favoriteDeals = () => deals.filter(({ id }) => favorites.has(id));
 
     function eventLabels(deal, date) {
       return [deal.starts === date && '오픈', deal.ends === date && '마감'].filter(Boolean);
     }
 
-    function toggleFavorite(deal, focusTarget) {
+    function toggleFavorite(deal, focusTarget, fallback) {
       if (favorites.has(deal.id)) favorites.delete(deal.id);
       else {
         favorites.add(deal.id);
@@ -173,38 +204,108 @@
       try { localStorage.setItem(storageKey, JSON.stringify([...favorites])); canPersist = true; }
       catch { canPersist = false; }
       render();
-      (document.getElementById(focusTarget) ?? byId('calendar-button')).focus();
+      if (currentDetail) updateHeart(byId('detail-heart'), currentDetail);
+      (byId(focusTarget) ?? byId(fallback)).focus();
+    }
+
+    function openDialog(dialog, trigger) {
+      dialog.scrollTop = 0;
+      dialog.addEventListener('close', () => {
+        const target = trigger.id ? byId(trigger.id) ?? trigger : trigger;
+        if (target.isConnected) target.focus();
+        else (byId('home').hidden ? byId('favorites-tab') : byId('home-tab')).focus();
+      }, { once: true });
+      dialog.showModal();
+    }
+
+    function setStatus(badge, deal) {
+      const state = ['today-open', 'today-close', 'upcoming', 'active'].find((name) => matchesSchedule[name](deal))
+        ?? (deal.ends < today ? 'ended' : 'unknown');
+      badge.className = 'pill';
+      badge.dataset.state = state;
+      badge.textContent = statusLabels[state];
+    }
+
+    function setArt(art, deal, large = false) {
+      art.className = large ? 'product-art detail-art' : 'product-art';
+      art.setAttribute('aria-hidden', 'true');
+      art.replaceChildren();
+      delete art.dataset.photo;
+      if (deal.photo) art.dataset.photo = deal.photo;
+      else {
+        const icon = byId('home-tab').querySelector('svg').cloneNode(true);
+        art.append(icon);
+      }
     }
 
     function showDetail(deal, trigger) {
+      currentDetail = deal;
       byId('detail-heading').textContent = deal.name;
-      byId('detail-info').textContent = `${deal.seller} · 오픈 ${deal.starts ?? '일정 미정'} · 마감 ${deal.ends}`;
-      const dialog = byId('detail');
-      dialog.addEventListener('close', () => trigger.focus(), { once: true });
-      dialog.showModal();
+      byId('detail-info').textContent = `@${deal.account}`;
+      byId('detail-price').textContent = `${number.format(deal.price)}원`;
+      byId('detail-start').textContent = deal.starts ? `${labelDate.format(dateFromKey(deal.starts))} 10:00` : '일정 미정';
+      byId('detail-end').textContent = `${labelDate.format(dateFromKey(deal.ends))} 23:59`;
+      const checkDate = dateFromKey(today);
+      byId('detail-checked').textContent = `마지막 확인 ${checkDate.getUTCMonth() + 1}월 ${checkDate.getUTCDate()}일 11:20`;
+      byId('purchase').hidden = !matchesSchedule.active(deal);
+      byId('detail-message').hidden = true;
+      updateHeart(byId('detail-heart'), deal);
+      setStatus(byId('detail-status'), deal);
+      setArt(byId('detail-art'), deal, true);
+      openDialog(byId('detail'), trigger);
+    }
+
+    function updateHeart(heart, deal) {
+      const saved = favorites.has(deal.id);
+      heart.setAttribute('aria-label', `${deal.name} 찜${saved ? ' 해제' : '하기'}`);
+      heart.setAttribute('aria-pressed', String(saved));
+    }
+
+    function cardSchedule(deal) {
+      const start = deal.starts?.slice(5).replace('-', '.');
+      const end = deal.ends.slice(5).replace('-', '.');
+      if (!start) return `${end} 23:59 마감`;
+      return `${start} 10:00 ~ ${end} 23:59`;
     }
 
     function row(deal, section, events = []) {
       const card = document.createElement('article');
-      card.className = 'row';
+      const calendar = section === 'date';
+      card.className = calendar ? 'row' : 'row product-row';
       const button = document.createElement('button');
       button.className = 'details';
+      button.id = `${section}-details-${deal.id}`;
       const name = document.createElement('b');
       name.textContent = deal.name;
       const meta = document.createElement('span');
-      const schedule = `${deal.starts ?? '오픈 미정'} ~ ${deal.ends}`;
-      meta.textContent = `${deal.seller} · ${events.length ? events.join(' · ') : schedule}`;
-      button.append(name, meta);
+      meta.className = 'meta';
+      if (calendar) {
+        meta.textContent = `${deal.seller} · ${events.join(' · ')}`;
+        button.append(name, meta);
+      } else {
+        const art = document.createElement('span');
+        setArt(art, deal);
+        const copy = document.createElement('span');
+        copy.className = 'product-copy';
+        const badge = document.createElement('span');
+        setStatus(badge, deal);
+        const dates = document.createElement('span');
+        dates.className = 'meta';
+        dates.textContent = cardSchedule(deal);
+        meta.textContent = `@${deal.account}`;
+        copy.append(badge, name, meta, dates);
+        button.append(art, copy);
+      }
       button.addEventListener('click', () => showDetail(deal, button));
 
       const heart = document.createElement('button');
       heart.className = 'heart';
       heart.id = `${section}-${deal.id}`;
-      const saved = favorites.has(deal.id);
-      heart.textContent = saved ? '♥' : '♡';
-      heart.setAttribute('aria-label', `${deal.name} 찜${saved ? ' 해제' : '하기'}`);
-      heart.setAttribute('aria-pressed', String(saved));
-      heart.addEventListener('click', () => toggleFavorite(deal, heart.id));
+      heart.type = 'button';
+      heart.append(byId('favorites-tab').querySelector('svg').cloneNode(true));
+      updateHeart(heart, deal);
+      const fallback = calendar ? 'calendar-button' : 'list-button';
+      heart.addEventListener('click', () => toggleFavorite(deal, heart.id, fallback));
       card.append(button, heart);
       return card;
     }
@@ -266,27 +367,82 @@
 
     function updateBanner() {
       const visibleResults = byId('list').hidden ? byId('day-deals') : byId('list');
-      byId('favorites-banner').hidden = !visibleResults.querySelector('article');
+      const banner = byId('favorites-banner');
+      banner.hidden = !visibleResults.querySelector('article');
+      if (byId('list').hidden) byId('favorites').append(banner);
+      else byId('list').append(banner);
+    }
+
+    function resetFilters() {
+      byId('search').value = '';
+      byId('category').value = '';
+      selectFilter('all');
+    }
+
+    function selectFilter(next) {
+      filter = next;
+      for (const button of byId('filters').children) {
+        button.setAttribute('aria-pressed', String(button.dataset.filter === filter));
+      }
+      renderHome();
+    }
+
+    function emptyWithAction(text, label, action) {
+      const message = empty(text);
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'secondary';
+      button.textContent = label;
+      button.addEventListener('click', action);
+      message.append(button);
+      return message;
+    }
+
+    function renderHome() {
+      const query = byId('search').value.trim().toLocaleLowerCase('ko');
+      const category = byId('category').value;
+      const matching = deals.filter((deal) => matchesSchedule[filter](deal)
+        && (!category || deal.category === category)
+        && `${deal.name} ${deal.seller} ${deal.account}`.toLocaleLowerCase('ko').includes(query));
+      byId('home-results').textContent = query || category || filter !== 'all' ? '검색 결과' : '전체 공구';
+      const rows = matching.map((deal) => row(deal, 'all'));
+      if (rows.length >= 2) {
+        const banner = byId('favorites-banner').cloneNode(true);
+        banner.removeAttribute('id');
+        banner.hidden = false;
+        rows.splice(2, 0, banner);
+      }
+      byId('all-deals').replaceChildren(...(rows.length ? rows : [emptyWithAction('조건에 맞는 공구가 없어요.', '필터 초기화', resetFilters)]));
     }
 
     function render() {
       const saved = favoriteDeals();
       byId('favorite-count').textContent = canPersist ? `이 브라우저에서 찜한 공구 ${saved.length}개` : `찜한 공구 ${saved.length}개 · 이 브라우저에 저장할 수 없어요`;
-      byId('all-deals').replaceChildren(...deals.map((deal) => row(deal, 'all')));
-      byId('list').replaceChildren(...(saved.length ? saved.map((deal) => row(deal, 'list')) : [empty('찜한 공구가 없어요. 홈에서 마음에 드는 공구를 찜해 보세요.')]));
+      renderHome();
+      const banner = byId('favorites-banner');
+      const rows = saved.length ? saved.map((deal) => row(deal, 'list')) : [emptyWithAction('찜한 공구가 없어요.', '공구 둘러보기', () => showSection('home'))];
+      byId('list').replaceChildren(...rows, banner);
       renderCalendar(saved);
     }
 
     const calendarVisible = () => !byId('favorites').hidden && !byId('calendar-view').hidden;
 
+    function syncHeader() {
+      document.querySelector('.app').classList.toggle('calendar-screen', calendarVisible());
+      byId('service-button').hidden = calendarVisible();
+    }
+
     function showSection(section) {
       const wasVisible = calendarVisible();
+      const changed = byId(section).hidden;
       for (const id of ['home', 'favorites']) {
         const active = id === section;
         byId(id).hidden = !active;
         if (active) byId(`${id}-tab`).setAttribute('aria-current', 'page');
         else byId(`${id}-tab`).removeAttribute('aria-current');
       }
+      syncHeader();
+      if (changed) scrollTo(0, 0);
       if (!wasVisible && calendarVisible()) analytics?.track('favorites_calendar_view');
     }
 
@@ -297,6 +453,7 @@
       byId('list').hidden = calendar;
       byId('calendar-button').setAttribute('aria-pressed', String(calendar));
       byId('list-button').setAttribute('aria-pressed', String(!calendar));
+      syncHeader();
       updateBanner();
       if (!wasVisible && calendarVisible()) analytics?.track('favorites_calendar_view');
     }
@@ -309,6 +466,21 @@
       renderCalendar(favoriteDeals());
     }
 
+    function showInfo(page) {
+      byId('privacy').hidden = page !== 'privacy';
+      byId('support').hidden = page !== 'support';
+      byId('info').setAttribute('aria-labelledby', `${page}-heading`);
+      byId('info').scrollTop = 0;
+      byId('info-back').focus();
+    }
+
+    function backFromInfo() {
+      const previous = infoHistory.pop();
+      if (previous) showInfo(previous);
+      else byId('info').close();
+    }
+
+    byId('today-label').textContent = labelDate.format(dateFromKey(today));
     byId('home-tab').addEventListener('click', () => showSection('home'));
     byId('favorites-tab').addEventListener('click', () => showSection('favorites'));
     byId('list-button').addEventListener('click', () => showView('list'));
@@ -320,11 +492,46 @@
       month = today.slice(0, 7);
       renderCalendar(favoriteDeals());
     });
+    byId('search').addEventListener('input', renderHome);
+    byId('category').addEventListener('change', renderHome);
+    for (const button of byId('filters').children) {
+      button.addEventListener('click', () => selectFilter(button.dataset.filter));
+    }
+    byId('detail-heart').append(byId('favorites-tab').querySelector('svg').cloneNode(true));
+    byId('detail-heart').addEventListener('click', () => toggleFavorite(currentDetail, 'detail-heart'));
+    byId('detail').addEventListener('close', () => { currentDetail = undefined; });
+    for (const id of ['purchase', 'instagram']) {
+      byId(id).addEventListener('click', () => { byId('detail-message').hidden = false; });
+    }
+    for (const button of document.querySelectorAll('[data-close]')) {
+      button.addEventListener('click', () => button.closest('dialog').close());
+    }
+    byId('service-button').addEventListener('click', (event) => openDialog(byId('service-menu'), event.currentTarget));
+    for (const button of document.querySelectorAll('[data-info]')) {
+      button.addEventListener('click', () => {
+        infoHistory.length = 0;
+        openDialog(byId('info'), button);
+        showInfo(button.dataset.info);
+      });
+    }
+    byId('privacy-support').addEventListener('click', () => {
+      infoHistory.push('privacy');
+      showInfo('support');
+    });
+    byId('info-back').addEventListener('click', backFromInfo);
+    byId('info').addEventListener('cancel', (event) => {
+      event.preventDefault();
+      backFromInfo();
+    });
     // The site consent UI supplies an updated true/false choice through this event.
     window.addEventListener('gonggumoah:analytics-consent', ({ detail }) => {
       if (analytics?.setConsent(detail) && calendarVisible()) analytics.track('favorites_calendar_view');
     });
     render();
+    if (new URLSearchParams(location.search).get('view') === 'home') {
+      showSection('home');
+      showView('list');
+    }
   </script>
 </body>
 </html>
