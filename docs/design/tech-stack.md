@@ -34,7 +34,7 @@ Google Sheets API를 사용하는 데스크톱 앱 OAuth 클라이언트 파일�
 ./scripts/sync-sheets.sh
 ```
 
-CSV는 `data/deals.csv`, `data/products.csv`, `data/sellers.csv`에 보관한다. SheetLoader가 내보내기를 마치면 내용이 바뀐 CSV를 교체한다. 데이터 행이 비어 있는 탭의 기존 CSV는 제거한다. 시트 ID와 인증 정보가 들어 있는 `env/`와 생성된 CSV는 로컬에 보관한다. GitHub Actions에서 시트까지 자동으로 읽으려면 비대화형 인증을 먼저 정한다.
+CSV는 `data/deals.csv`, `data/products.csv`, `data/sellers.csv`에 보관하고 Git으로 관리한다. SheetLoader가 내보내기를 마치면 내용이 바뀐 CSV를 교체한다. 데이터 행이 비어 있는 탭의 기존 CSV는 제거한다. 시트 ID와 인증 정보가 들어 있는 `env/`는 로컬에 보관한다. GitHub Actions에서 시트까지 자동으로 읽으려면 비대화형 인증을 먼저 정한다.
 
 ### 웹 데이터 패키징
 
