@@ -4,25 +4,36 @@
 
 | 영역 | 기술 | 적용 방식 |
 | --- | --- | --- |
-| 웹 | Astro 정적 빌드, TypeScript, CSS | 홈, 찜, 공구 상세를 정적 HTML로 생성한다. 검색, 필터, 찜, 일정 상태 계산은 브라우저의 TypeScript로 처리한다. |
+| 웹 | Next.js App Router 정적 내보내기, React, JavaScript, CSS | 기존 모바일 화면을 Next.js에서 정적 HTML로 제공한다. 검색, 필터, 찜과 일정 상태는 브라우저에서 처리한다. |
 | 개발·빌드 | Node.js 24 LTS, npm | 로컬과 CI에서 같은 Node.js 버전을 사용하고 `package-lock.json`과 `npm ci`로 의존성을 고정한다. |
 | 공구 원본 | Google Sheets, SheetLoader | 운영자가 공구 전용 시트를 수정한다. `SheetLoader/`에 `word`와 같은 .NET 9 도구를 Git 서브모듈로 고정해 탭별 CSV를 가져온다. |
 | 웹 데이터 패키징 | Node.js, SheetEncryptor | `package-web-data` 명령으로 운영 CSV 세 개를 암호화해 웹 정적 자산 폴더 `public/data/`에 넣는다. `version.txt`에 데이터 버전과 파일별 SHA-256을 기록한다. |
 | 찜 | `localStorage` | 고정 공구 ID 배열만 저장한다. 목록과 상세에서 로그인 없이 찜을 추가하고 해제한다. |
 | 홈 화면 설치 | Web App Manifest, 앱 아이콘, HTTPS | 모바일 홈 화면에서 앱을 열 수 있게 한다. 매니페스트와 `apple-touch-icon`에 [앱 아이콘 설계](ui-flow.md#앱-아이콘)의 PNG를 사용한다. |
-| 웹 배너 광고 | Google AdSense 수동 디스플레이 광고 제안 | Astro 홈과 찜에 페이지별 반응형 광고 단위를 한 곳씩 배치한다. |
+| 웹 배너 광고 | Google AdSense 수동 디스플레이 광고 제안 | 홈과 찜에 페이지별 반응형 광고 단위를 한 곳씩 배치한다. |
 | 재방문 분석 | Google Analytics 4 | 웹앱에는 Google 태그로 방문 데이터를 수집한다. 향후 네이티브 앱의 Firebase Analytics 데이터는 iOS 스트림으로 구분한다. |
-| 빌드·배포 | GitHub Actions | 검증된 데이터 스냅샷으로 정적 웹을 빌드하고 배포한다. 시트 동기화는 운영자 환경에서 먼저 검증한다. 예약 동기화는 CI 인증 방식이 정해진 뒤 적용한다. |
-| 호스팅 | Cloudflare Workers Static Assets, Wrangler | `dist/`를 `wrangler deploy`로 배포한다. Astro 어댑터나 요청을 처리하는 Worker 스크립트 없이 정적 파일을 제공한다. |
+| 빌드·배포 | 로컬 `npm run build`, 이후 GitHub Actions 검토 | 저장소의 CSV로 웹 데이터 패키지를 만들고 Next.js 정적 결과물을 `out/`에 생성한다. |
+| 호스팅 | 로컬 정적 서버, 이후 CDN | 첫 빌드는 로컬 서버에서 검증한다. 공개 배포 시 웹과 데이터 파일을 CDN에 올리고 버전 파일 주소를 빌드에 설정한다. |
+| 서비스 확장 | Supabase Auth, PostgreSQL 검토 | 이용 반응을 확인한 뒤 로그인과 계정별 찜 저장이 필요해지면 도입한다. |
 
-[Astro 정적 라우팅](https://docs.astro.build/en/guides/routing/) · [Node.js 24 LTS](https://nodejs.org/en/blog/migrations/v22-to-v24) · [Web Storage](https://developer.mozilla.org/en-US/docs/Web/API/Web_Storage_API) · [PWA 설치](https://developer.mozilla.org/en-US/docs/Web/Progressive_web_apps/Guides/Making_PWAs_installable) · [Cloudflare의 Astro 정적 배포 가이드](https://developers.cloudflare.com/workers/framework-guides/web-apps/astro/)
+[Next.js 정적 내보내기](https://nextjs.org/docs/app/guides/static-exports) · [Supabase의 Next.js 연동](https://supabase.com/docs/guides/getting-started/quickstarts/nextjs) · [Web Storage](https://developer.mozilla.org/en-US/docs/Web/API/Web_Storage_API) · [PWA 설치](https://developer.mozilla.org/en-US/docs/Web/Progressive_web_apps/Guides/Making_PWAs_installable)
 
 ## 동기화와 배포
 
 1. `env/sheet.json`에 공구모아 운영 스프레드시트 한 개를 지정한다. `./scripts/sync-sheets.sh`를 실행하면 SheetLoader가 읽기 전용 OAuth 인증으로 운영 스프레드시트의 데이터를 읽고 `data/`의 탭별 CSV를 갱신한다.
-2. 패키징 명령이 `deals.csv`, `products.csv`, `sellers.csv`의 공개 열 구성을 확인하고 암호화된 웹 자산을 생성한다. 데이터 검증 단계에서는 필수값 누락, 중복 ID, 존재하지 않는 상품·셀러 참조, 잘못된 날짜나 링크를 검출한다.
-3. 웹앱은 `/data/version.txt`의 파일 해시를 저장된 값과 비교하고 바뀐 파일을 읽도록 구성한다. 복호화된 테이블의 고정 ID로 공구와 상품·셀러를 연결해 목록, 검색과 상세 화면에 사용한다. 오늘 오픈·마감과 진행 상태는 한국 시간(`Asia/Seoul`) 기준으로 접속 시 계산한다.
-4. CI가 검증과 빌드를 통과한 결과물만 Cloudflare에 배포한다. 운영 배포 작업은 동시에 실행되지 않도록 설정한다. 시트 조회·변환·빌드가 실패하면 직전 배포본이 계속 서비스된다.
+2. `npm run build`가 저장소의 `deals.csv`, `products.csv`, `sellers.csv`를 암호화하고, 파일과 버전 정보를 Next.js 페이지에 함께 넣는다. 앱은 빌드에 포함된 데이터를 먼저 복호화해 표시한다.
+3. CDN이 설정된 경우 앱은 `version.txt`를 받고 파일별 해시를 비교한다. 해시가 같은 파일은 빌드나 브라우저 캐시에서 재사용하고, 달라진 파일만 다운로드한다. 새 데이터의 해시와 참조 관계를 확인한 뒤 목록, 검색, 상세를 함께 갱신한다. 갱신에 실패하면 현재 표시 중인 데이터를 유지한다.
+4. 오늘 오픈·마감과 진행 상태는 한국 시간(`Asia/Seoul`) 기준으로 계산한다. Supabase 도입 시 현재 화면을 유지하면서 데이터 접근 코드와 계정별 찜 저장을 연결한다. 서버에서 세션을 다루는 기능을 선택하면 Next.js 서버 배포를 검토한다.
+
+### 로컬 웹 빌드
+
+```sh
+npm ci
+npm run build
+python3 -m http.server 8001 --directory out
+```
+
+로컬 빌드는 `http://localhost:8001/`에서 확인한다. 공개 CDN을 연결할 때는 빌드 환경의 `GONGGUMOAH_CDN_VERSION_URL`에 최신 `version.txt` 주소를 지정한다. CDN에서는 매니페스트가 참조하는 버전 폴더와 파일을 먼저 게시한다. 웹과 CDN의 출처가 다르면 CDN에서 웹 출처의 요청을 허용한다.
 
 ### 로컬 시트 동기화
 
@@ -44,7 +55,7 @@ CSV는 `data/deals.csv`, `data/products.csv`, `data/sellers.csv`에 보관하고
 
 이 명령은 `data/`의 CSV를 로컬에서 읽고 AES로 암호화한 `.dat` 파일을 `public/data/<패키지 해시>/`에 저장한다. 웹에서는 `/data/version.txt`를 요청하고, `/data/<hash>/<sheets 항목의 path>`로 바뀐 파일을 가져온다. 각 파일의 해시도 `sheets`에 들어 있다. 패키징이 성공한 뒤 루트 버전 파일을 갱신하고, 데이터가 같으면 이전 패키지를 그대로 사용한다. 클라우드에 게시할 때는 별도 `SheetUploader`에 패키지 폴더와 저장소 목적지를 지정한다.
 
-첫 로컬 실행에서 웹 전용 키와 IV를 `env/web-data-encryption.json`에 만든다. 자동화 환경에서는 같은 키와 IV를 `SHEET_CSV_AES_KEY`와 `SHEET_CSV_AES_IV`에 각각 32자리 16진수로 전달할 수 있다. 암호화 설정과 생성된 데이터는 로컬에 저장한다. 현재 프로토타입에 배포 파일을 복호화해 읽는 기능은 구현 전이다.
+첫 로컬 실행에서 웹 전용 키와 IV를 `env/web-data-encryption.json`에 만든다. 웹 빌드와 CDN 패키지는 같은 키와 IV를 사용한다. 자동화 환경에서는 `SHEET_CSV_AES_KEY`와 `SHEET_CSV_AES_IV`에 각각 32자리 16진수로 전달할 수 있다. 브라우저가 데이터를 읽도록 공개 데이터용 키와 IV를 웹 빌드에 포함한다.
 
 ### 구글 시트 탭과 필드
 
@@ -76,7 +87,7 @@ CSV는 `data/deals.csv`, `data/products.csv`, `data/sellers.csv`에 보관하고
 
 ## GA4 잔존율 측정
 
-- 운영 웹앱을 GA4 웹 데이터 스트림에 등록하고 측정 ID를 Astro 공통 레이아웃의 Google 태그에 연결한다. 속성 시간대는 `Asia/Seoul`로 설정한다. 네이티브 iOS 앱 출시 시 Firebase Analytics를 연결하고 웹과 iOS는 각 데이터 스트림을 기준으로 본다. [GA4 웹 태그 설정](https://support.google.com/analytics/answer/14183469?hl=ko) · [Firebase Analytics 시작하기](https://firebase.google.com/docs/analytics/get-started?hl=ko)
+- 운영 웹앱을 GA4 웹 데이터 스트림에 등록하고 측정 ID를 Next.js 공통 레이아웃에서 제공한다. 속성 시간대는 `Asia/Seoul`로 설정한다. 네이티브 iOS 앱 출시 시 Firebase Analytics를 연결하고 웹과 iOS는 각 데이터 스트림을 기준으로 본다. [GA4 웹 태그 설정](https://support.google.com/analytics/answer/14183469?hl=ko) · [Firebase Analytics 시작하기](https://firebase.google.com/docs/analytics/get-started?hl=ko)
 - GA4의 코호트 탐색에서 진입 기준은 최초 방문, 재방문 기준은 웹의 `page_view`로 둔다. 일 단위·표준 계산·코호트 사용자 비율을 사용해 각 최초 방문 집단이 1일째(D1), 7일째(D7), 30일째(D30)에 다시 방문한 비율을 본다. 각 지표는 해당 날짜까지 관측이 끝난 집단으로 판단한다. [GA4 코호트 탐색](https://support.google.com/analytics/answer/9670133?hl=ko)
 - 찜 추가와 캘린더 열기는 별도 이벤트 `favorite_add`와 `favorites_calendar_view`로 집계해 기능 사용을 확인한다. 이벤트에는 찜 목록, 이메일, 상품 ID를 넣지 않는다. GA4가 재방문을 구분하는 분석 쿠키나 식별자는 실제 처리에 맞춰 처리방침에 안내하고, 측정 활성화 전에 적용할 동의 설정을 검토한다. [GA4 쿠키와 사용자 식별](https://developers.google.com/tag-platform/security/concepts/cookies) · [Google 태그 개인정보 설정](https://developers.google.com/tag-platform/security/guides/privacy)
 - 운영 측정을 시작하기 전에 테스트 환경의 DebugView에서 페이지 조회와 두 이벤트가 들어오는지 확인한다. 운영 코호트는 실제 방문이 쌓인 뒤 확인한다. [GA4 DebugView](https://support.google.com/analytics/answer/7201382?hl=ko)

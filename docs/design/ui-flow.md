@@ -20,6 +20,10 @@
 
 ![모바일 브라우저에서 캡처한 홈, 공구 상세, 찜 목록과 찜 캘린더](prototype-mobile-preview.png)
 
+Next.js [로컬 빌드](tech-stack.md#로컬-웹-빌드)는 홈에서 시작하고 저장소에 포함된 공구 데이터를 표시한다. 상품 사진 정보가 없는 공구는 기본 아이콘으로 표시한다.
+
+![모바일 크기에서 확인한 Next.js 로컬 빌드의 홈 화면](local-web-preview.png)
+
 ### 찜 캘린더 목업
 
 ![찜 공구의 오픈일과 마감일을 표시하는 월간 캘린더와 하단 배너 광고](favorites-calendar-mockup.png)

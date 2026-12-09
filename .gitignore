@@ -1,3 +1,6 @@
 /env/
 /data/.sync/
 /.sheetloader-output/
+/node_modules/
+/.next/
+/out/
