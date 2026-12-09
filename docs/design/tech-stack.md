@@ -19,22 +19,19 @@
 
 ## 동기화와 배포
 
-1. 운영 시트는 `env/sheet.json`, 테스트 시트는 `env/test/sheet.json`에서 지정한다. `./scripts/sync-sheets.sh`는 운영 시트를, `./scripts/sync-sheets.sh test`는 테스트 시트를 읽는다. SheetLoader는 환경별 설정과 읽기 전용 OAuth 인증을 사용해 매번 새 출력 폴더에 탭별 CSV를 내보낸다.
+1. `env/sheet.json`에 공구모아 운영 스프레드시트 한 개를 지정한다. `./scripts/sync-sheets.sh`를 실행하면 SheetLoader가 읽기 전용 OAuth 인증으로 운영 스프레드시트의 데이터를 읽고, 매번 새 출력 폴더에 탭별 CSV를 내보낸다.
 2. TypeScript 변환기가 `deals.csv`에 상품과 셀러 정보를 ID로 연결하고 공개용 `deals.json`을 생성한다. 데이터에 확인된 공개 필드만 포함한다. 필수값 누락, 중복 ID, 존재하지 않는 상품·셀러 참조, 잘못된 날짜나 링크가 있으면 문제가 있는 행을 기록하고 배포를 중단한다. 배포 입력에는 검증된 공개 데이터만 전달한다.
 3. Astro가 같은 데이터로 목록과 `/deals/<id>/` 상세 HTML을 생성한다. 브라우저는 같은 사이트의 정적 JSON으로 검색과 필터를 적용한다. 오늘 오픈·마감과 진행 상태는 한국 시간(`Asia/Seoul`) 기준으로 접속 시 계산한다.
 4. CI가 검증과 빌드를 통과한 결과물만 Cloudflare에 배포한다. 운영 배포 작업은 동시에 실행되지 않도록 설정한다. 시트 조회·변환·빌드가 실패하면 직전 배포본이 계속 서비스된다.
 
 ### 로컬 시트 동기화
 
-저장소를 새로 받았다면 `git submodule update --init`을 실행한다. SheetLoader 빌드에는 .NET 9 호환 SDK와 .NET 9 런타임이 필요하다. 운영 시트와 테스트 시트 각각의 ID를 대응하는 설정 파일에 `{"spreadsheetIds":["해당 시트 ID"]}` 형식으로 저장한다.
+저장소를 새로 받았다면 `git submodule update --init`을 실행한다. SheetLoader 빌드에는 .NET 9 호환 SDK와 .NET 9 런타임이 필요하다. `env/sheet.json`에 운영 스프레드시트의 ID를 `{"spreadsheetIds":["운영 스프레드시트 ID"]}` 형식으로 저장한다.
 
-Google Sheets API를 사용하는 데스크톱 앱 OAuth 클라이언트 파일을 `env/credentials.json`에 둔다. 운영과 테스트가 같은 Google 계정을 사용하도록 아래 명령으로 테스트 설정에 인증 파일과 토큰 캐시를 연결한다. 첫 실행 시 브라우저에서 해당 시트를 읽을 수 있는 Google 계정으로 로그인한다.
+Google Sheets API를 사용하는 데스크톱 앱 OAuth 클라이언트 파일을 `env/credentials.json`에 둔다. 첫 실행 시 브라우저에서 운영 스프레드시트를 읽을 수 있는 Google 계정으로 로그인한다.
 
 ```sh
-mkdir -p env/test env/token.json
-ln -s ../credentials.json env/test/credentials.json
-ln -s ../token.json env/test/token.json
-./scripts/sync-sheets.sh test
+./scripts/sync-sheets.sh
 ```
 
 출력 위치는 실행 끝에 표시된다. `.sheetloader-output/` 아래에 실행별 `deals.csv`, `products.csv`, `sellers.csv`가 생긴다. 시트 ID와 인증 정보가 들어 있는 `env/`와 출력 폴더는 로컬에 둔다. GitHub Actions에서 시트까지 자동으로 읽으려면 비대화형 인증을 먼저 정한다.
@@ -59,7 +56,7 @@ ln -s ../token.json env/test/token.json
 
 - 운영자는 인스타그램 셀러의 공개 공지를 확인해 시트에 직접 등록한다. 방문자는 로그인 없이 정적 페이지에서 공구를 찾고 셀러의 공지나 구매 페이지로 이동한다.
 - 공구 ID는 등록 이후 유지한다. 시트에서 이름이나 행 순서가 바뀌어도 기존 찜을 같은 공구에 연결한다.
-- 구글 시트는 운영 데이터 원본으로, 브라우저 저장소는 찜 목록 저장에 사용한다. 운영·테스트 시트는 SheetLoader로 CSV를 받을 수 있으며 Cloudflare 프로젝트 설정은 배포 단계에서 진행한다.
+- 공구모아 운영 스프레드시트는 공구 데이터 원본으로, 브라우저 저장소는 찜 목록 저장에 사용한다. Cloudflare 프로젝트 설정은 배포 단계에서 진행한다.
 
 ## 배너 광고 연동안
 
