@@ -19,7 +19,7 @@
 
 ## 동기화와 배포
 
-1. `env/sheet.json`에 공구모아 운영 스프레드시트 한 개를 지정한다. `./scripts/sync-sheets.sh`를 실행하면 SheetLoader가 읽기 전용 OAuth 인증으로 운영 스프레드시트의 데이터를 읽고, 매번 새 출력 폴더에 탭별 CSV를 내보낸다.
+1. `env/sheet.json`에 공구모아 운영 스프레드시트 한 개를 지정한다. `./scripts/sync-sheets.sh`를 실행하면 SheetLoader가 읽기 전용 OAuth 인증으로 운영 스프레드시트의 데이터를 읽고 `data/`의 탭별 CSV를 갱신한다.
 2. TypeScript 변환기가 `deals.csv`에 상품과 셀러 정보를 ID로 연결하고 공개용 `deals.json`을 생성한다. 데이터에 확인된 공개 필드만 포함한다. 필수값 누락, 중복 ID, 존재하지 않는 상품·셀러 참조, 잘못된 날짜나 링크가 있으면 문제가 있는 행을 기록하고 배포를 중단한다. 배포 입력에는 검증된 공개 데이터만 전달한다.
 3. Astro가 같은 데이터로 목록과 `/deals/<id>/` 상세 HTML을 생성한다. 브라우저는 같은 사이트의 정적 JSON으로 검색과 필터를 적용한다. 오늘 오픈·마감과 진행 상태는 한국 시간(`Asia/Seoul`) 기준으로 접속 시 계산한다.
 4. CI가 검증과 빌드를 통과한 결과물만 Cloudflare에 배포한다. 운영 배포 작업은 동시에 실행되지 않도록 설정한다. 시트 조회·변환·빌드가 실패하면 직전 배포본이 계속 서비스된다.
@@ -34,9 +34,9 @@ Google Sheets API를 사용하는 데스크톱 앱 OAuth 클라이언트 파일�
 ./scripts/sync-sheets.sh
 ```
 
-출력 위치는 실행 끝에 표시된다. `.sheetloader-output/` 아래에 실행별 `deals.csv`, `products.csv`, `sellers.csv`, `_version_.txt`가 생긴다. 시트 ID와 인증 정보가 들어 있는 `env/`와 출력 폴더는 로컬에 둔다. GitHub Actions에서 시트까지 자동으로 읽으려면 비대화형 인증을 먼저 정한다.
+CSV는 `data/deals.csv`, `data/products.csv`, `data/sellers.csv`에 보관한다. SheetLoader가 내보내기를 마치면 내용이 바뀐 CSV를 교체한다. 데이터 행이 비어 있는 탭의 기존 CSV는 제거한다. 시트 ID와 인증 정보가 들어 있는 `env/`와 생성된 CSV는 로컬에 보관한다. GitHub Actions에서 시트까지 자동으로 읽으려면 비대화형 인증을 먼저 정한다.
 
-`_version_.txt`는 전체 출력의 `hash`와 탭별 CSV의 `file.hash`를 담은 JSON이다. 생성 시각은 비교에서 제외되므로 전체 해시로 출력이 바뀌었는지 확인하고, 파일별 해시로 어느 CSV가 바뀌었는지 확인할 수 있다. 웹과 iOS가 공개용 `deals.json`을 받는 경우에는 해당 파일 URL의 HTTP `ETag`로 다운로드 여부를 판단한다.
+현재 SheetLoader는 CSV를 내보낸다. 배포용 `version.txt`는 별도 SheetUploader의 패키징 단계에서 생성한다. 웹과 iOS가 공개용 `deals.json`을 받는 경우에는 해당 파일 URL의 HTTP `ETag`로 다운로드 여부를 판단한다.
 
 ### 구글 시트 탭과 필드
 
