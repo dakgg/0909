@@ -2,6 +2,11 @@ name: Android build
 
 on:
   workflow_dispatch:
+    inputs:
+      admob_test:
+        description: Build a debug APK with Google's AdMob demo banner
+        type: boolean
+        default: false
   push:
     branches: [master]
     paths:
@@ -17,7 +22,7 @@ on:
       - 'scripts/**'
       - 'SheetLoader'
       - '.gitmodules'
-      - 'capacitor.config.json'
+      - 'capacitor.config.js'
       - 'next.config.mjs'
       - 'package*.json'
 
@@ -49,13 +54,17 @@ jobs:
           packages: platform-tools platforms;android-37.0 build-tools;36.0.0
       - run: npm ci
       - run: npm run android:build
+        env:
+          GONGGUMOAH_ADMOB_TEST: ${{ inputs.admob_test && '1' || '0' }}
       - run: android/gradlew -p android :app:bundleRelease
+        if: ${{ !inputs.admob_test }}
       - uses: actions/upload-artifact@v6
         with:
-          name: android-debug
+          name: ${{ inputs.admob_test && 'android-admob-test' || 'android-debug' }}
           path: android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
       - uses: actions/upload-artifact@v6
+        if: ${{ !inputs.admob_test }}
         with:
           name: android-unsigned-release
           path: android/app/build/outputs/bundle/release/app-release.aab

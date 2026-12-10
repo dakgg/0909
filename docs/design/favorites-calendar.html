@@ -140,6 +140,12 @@
   <script src="retention-analytics.js"></script>
   <script type="module">
     import { mountFavoritesCalendar } from "./favorites-calendar.mjs";
+    const adPreview = new URLSearchParams(location.search).get('ad');
+    if (adPreview === 'off') document.body.classList.add('store-build');
+    if (adPreview === 'test') {
+      document.body.classList.add('native-banner-preview');
+      document.querySelector('.banner strong').textContent = 'Google 테스트 광고';
+    }
     mountFavoritesCalendar();
   </script>
 </body>

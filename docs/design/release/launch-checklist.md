@@ -29,7 +29,7 @@
 | --- | --- |
 | GA4 | 현재 캘린더 목업의 측정 ID는 비어 있다. 운영에서 활성화하면 선택 동의 이후에 Google 태그가 로드되는지 확인한다. 페이지 조회, 찜 추가, 캘린더 열기와 쿠키·기기 또는 브라우저 정보 등 실제 전송 항목을 기록한다. 찜 목록, 상품 ID, 이메일, 검색어가 전송되지 않는지 점검한다. 향상된 측정, 보유 기간과 새 활동 시 기간 재설정, 광고 기능 설정을 확인한다. 이용자에게 목적·항목·기간, 분석을 거부하거나 철회하는 실제 경로와 효과를 안내한다. |
 | AdSense | 현재 설계의 광고 위치는 목업 기준이다. 실제로 연결할 때 광고 제공자, 쿠키·웹 비콘·IP 주소 등 처리 기술과 항목, 맞춤 광고 여부, 선택·거부 방법을 처리방침에 반영한다. GA4 분석 동의와 광고 선택을 각각 적용하고 찜 목록이 광고 요청에 포함되지 않는지 확인한다. 서비스 제공 지역에 적용되는 동의 요건도 확인한다. |
-| AdMob | 스토어 앱에 iOS·Android별 앱 ID와 광고 단위를 적용한다. 테스트 광고로 기기별 동작을 확인하고, SDK의 실제 수집 항목을 앱 개인정보 답변과 Google Play 데이터 보안 양식에 반영한다. 스토어에 연결한 앱의 `app-ads.txt`와 광고 준비 상태를 확인한다. [테스트 광고](https://support.google.com/admob/answer/9388275) · [앱 광고 검증](https://support.google.com/admob/answer/14538460) |
+| AdMob | 기본 빌드는 광고 없이 제출할 수 있다. 광고를 포함하는 버전은 iOS·Android별 운영 앱 ID와 배너 광고 단위를 연결한다. 실기기에서 하단 탭과 광고의 배치, UMP 동의 요청과 선택 변경을 확인하고, SDK의 실제 수집 항목을 앱 개인정보 답변과 Google Play 데이터 보안 양식에 반영한다. 스토어에 연결한 앱의 `app-ads.txt`와 광고 준비 상태를 확인한다. [테스트 빌드](../tech-stack.md#배너-광고) · [앱 광고 검증](https://support.google.com/admob/answer/14538460) |
 
 - [ ] 출시 빌드에서 최초 방문, 동의하지 않음, 동의, 철회 및 새로고침을 각각 시험해 스크립트 로드, 쿠키, 전송 요청과 문서가 일치하는지 확인한다. [Google 태그 동의 설정](https://developers.google.com/tag-platform/security/guides/consent) · [GA4 데이터 보호](https://support.google.com/analytics/answer/6004245) · [GA4 보유 기간](https://support.google.com/analytics/answer/7667196) · [AdSense 개인정보 공개 요건](https://support.google.com/publisherpolicies/answer/10437794)
 

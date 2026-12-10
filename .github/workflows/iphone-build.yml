@@ -2,6 +2,11 @@ name: iPhone simulator build
 
 on:
   workflow_dispatch:
+    inputs:
+      admob_test:
+        description: Build an iPhone simulator app with Google's AdMob demo banner
+        type: boolean
+        default: false
   push:
     branches: [master]
     paths:
@@ -17,7 +22,7 @@ on:
       - 'scripts/**'
       - 'SheetLoader'
       - '.gitmodules'
-      - 'capacitor.config.json'
+      - 'capacitor.config.js'
       - 'next.config.mjs'
       - 'package*.json'
 
@@ -42,10 +47,12 @@ jobs:
           dotnet-version: '9.0.x'
       - run: npm ci
       - run: npm run ios:build
+        env:
+          GONGGUMOAH_ADMOB_TEST: ${{ inputs.admob_test && '1' || '0' }}
       - name: Zip the simulator app
         run: ditto -c -k --keepParent .build/ios/Build/Products/Debug-iphonesimulator/App.app "$RUNNER_TEMP/iphone-simulator.zip"
       - uses: actions/upload-artifact@v6
         with:
-          name: iphone-simulator
+          name: ${{ inputs.admob_test && 'iphone-admob-test' || 'iphone-simulator' }}
           path: ${{ runner.temp }}/iphone-simulator.zip
           if-no-files-found: error

@@ -35,6 +35,14 @@ button[aria-pressed="true"] { font-weight: 700; }
   flex-direction: column;
 }
 .store-build .app { --banner-space: 0px; }
+.app.native-banner-layout {
+  --bottom-inset: var(--safe-area-inset-bottom, env(safe-area-inset-bottom, 0px));
+}
+.native-banner-layout .bottom-bar {
+  padding-bottom: calc(var(--bottom-inset) + var(--banner-space));
+}
+.native-banner-preview:has(dialog[open], #search:focus) .banner { display: none; }
+.native-banner-preview:has(dialog[open], #search:focus) .app { --banner-space: 0px; }
 header, main { padding-inline: var(--inset); }
 header { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding-block: 10px 8px; }
 .brand { display: flex; align-items: center; gap: 8px; font-size: 22px; }
