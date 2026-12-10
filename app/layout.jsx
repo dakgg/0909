@@ -8,9 +8,10 @@ export const metadata = {
 export const viewport = { viewportFit: 'cover' };
 
 export default function Layout({ children }) {
+  const isStoreBuild = process.env.GONGGUMOAH_STORE_BUILD === '1' || process.env.GONGGUMOAH_IOS_BUILD === '1';
   return (
     <html lang="ko">
-      <body className={process.env.GONGGUMOAH_IOS_BUILD === '1' ? 'ios-build' : undefined}>{children}</body>
+      <body className={isStoreBuild ? 'store-build' : undefined}>{children}</body>
     </html>
   );
 }

@@ -18,7 +18,7 @@
 | 개발·빌드 | Node.js 24 LTS, npm, .NET 9 | `npm ci`로 설치하고 `npm run build`로 웹을 빌드한다. .NET 9 호환 SDK와 런타임에서 시트 동기화·데이터 패키징 도구를 실행한다. |
 | 공구 원본 | Google Sheets, SheetLoader, Git | 운영 스프레드시트 하나의 `deals`, `products`, `sellers` 탭을 `data/`의 CSV 세 개로 읽는다. 소스 CSV 변경은 Git으로 추적한다. |
 | 데이터 패키징 | SheetEncryptor, SHA-256 | CSV를 `.dat`로 암호화하고 패키지와 파일별 해시를 `version.txt`에 기록한다. |
-| 브라우저 데이터 | `@noble/ciphers`, `@noble/hashes`, `csv-parse` | 패키지의 AES 복호화와 파일 해시 검증을 수행하고, CSV를 읽어 고정 ID로 상품과 셀러를 연결한다. 데이터 로더와 화면 코드는 분리한다. |
+| 브라우저 데이터 | `@noble/ciphers`, `@noble/hashes`, `csv-parse`, `fflate` | 패키지의 AES 복호화와 파일 해시 검증을 수행하고, CSV를 읽어 고정 ID로 상품과 셀러를 연결한다. `DecompressionStream`이 없는 WebView에서는 `fflate`로 gzip을 해제한다. |
 | 브라우저 저장 | `localStorage` | 찜한 공구 ID와 마지막으로 검증된 CDN 패키지를 서로 다른 키로 저장한다. |
 | 로컬 호스팅 | Python 3 정적 HTTP 서버 | Next.js가 내보낸 `out/`을 제공한다. |
 
@@ -47,6 +47,20 @@ npm run ios:build
 `ios:build`는 공구 데이터 패키징, Next.js 정적 빌드, Capacitor iOS 동기화, 서명 없는 iPhone 시뮬레이터용 Xcode 빌드를 순서대로 실행한다. 결과는 `.build/ios/Build/Products/Debug-iphonesimulator/App.app`이다. `npm run ios:sync`로 네이티브 프로젝트를 갱신한 뒤 `npm run ios:open`으로 Xcode에서 열 수 있다. 로컬 빌드는 작업 폴더의 CSV를 사용하고 GitHub Actions의 `iPhone simulator build`는 체크아웃한 커밋의 CSV를 사용한다.
 
 프로젝트 타깃은 iPhone으로 설정한다. 기본 Bundle ID는 `com.dakgg.gonggumoah`이며 개발자 팀에 등록할 때 확정한다. TestFlight와 App Store 제출은 Apple Developer 팀 등록 후 Xcode에서 서명할 팀을 선택하고 기기용 아카이브를 만들어 진행한다. [스토어 등록 자료](release/app-store/listing-ko.md) · [Capacitor 환경 설정](https://capacitorjs.com/docs/getting-started/environment-setup)
+
+### Android 빌드
+
+Node.js 24, .NET 9 호환 SDK와 .NET 9 런타임, JDK 21, Android SDK Platform 37과 Build Tools 36.0.0을 준비한다. 터미널에서 빌드할 때는 `JAVA_HOME`과 `ANDROID_HOME`을 설정한다.
+
+```sh
+git submodule update --init --recursive
+npm ci
+npm run android:build
+```
+
+`android:build`는 공구 데이터 패키징, Next.js 정적 빌드, Capacitor Android 동기화와 Gradle 디버그 빌드를 실행한다. 결과는 `android/app/build/outputs/apk/debug/app-debug.apk`이다. GitHub Actions의 `Android build`는 디버그 APK와 서명 전 Release AAB를 생성한다. `npm run android:sync` 후 `npm run android:open`으로 Android Studio에서 열 수 있다.
+
+애플리케이션 ID는 `com.dakgg.gonggumoah`이며 최소 지원 버전은 Android 8.0(API 26)이다. Google Play 제출용 AAB는 Android Studio의 **Generate Signed Bundle / APK**에서 업로드 키로 서명해 생성한다. [Capacitor 환경 설정](https://capacitorjs.com/docs/getting-started/environment-setup)
 
 ## 로컬 웹 빌드
 

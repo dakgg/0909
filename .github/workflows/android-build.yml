@@ -1,0 +1,60 @@
+name: Android build
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [master]
+    paths:
+      - '.github/workflows/android-build.yml'
+      - 'android/**'
+      - 'app/**'
+      - 'web/**'
+      - 'data/*.csv'
+      - 'docs/design/favorites-calendar.*'
+      - 'docs/design/retention-analytics.js'
+      - 'docs/design/app-icon/**'
+      - 'public/**'
+      - 'scripts/**'
+      - 'SheetLoader'
+      - '.gitmodules'
+      - 'capacitor.config.json'
+      - 'next.config.mjs'
+      - 'package*.json'
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          submodules: recursive
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          cache: npm
+      - uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: '9.0.x'
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '21'
+      - run: sdkmanager "platforms;android-37.0" "build-tools;36.0.0"
+      - run: npm ci
+      - run: npm run android:build
+      - run: android/gradlew -p android :app:bundleRelease
+      - uses: actions/upload-artifact@v6
+        with:
+          name: android-debug
+          path: android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v6
+        with:
+          name: android-unsigned-release
+          path: android/app/build/outputs/bundle/release/app-release.aab
+          if-no-files-found: error

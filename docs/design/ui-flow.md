@@ -86,7 +86,7 @@ flowchart TD
 
 웹 미리보기는 홈·찜 목록·찜 캘린더에서 공통 배너 한 개를 사용한다. 검색 결과나 찜이 비어 있어도 같은 위치를 유지한다. 탭과 배너 사이에 간격을 두고 배너에 `광고`라고 표시한다.
 
-iPhone 빌드는 실제 광고 연동 전까지 미리보기 배너를 숨긴다. [iPhone 화면 시안](release/app-store/listing-ko.md#제출-자료)
+iPhone과 Android 빌드는 실제 광고 연동 전까지 미리보기 배너를 숨긴다. [iPhone 화면 시안](release/app-store/listing-ko.md#제출-자료)
 
 ## 서비스 정보와 개인정보 안내
 

@@ -2,6 +2,7 @@ import { cbc } from '@noble/ciphers/aes.js';
 import { sha256 } from '@noble/hashes/sha2.js';
 import { bytesToHex, hexToBytes } from '@noble/hashes/utils.js';
 import { parse } from 'csv-parse/browser/esm/sync';
+import { gunzipSync } from 'fflate';
 
 const columns = {
   deals: 'id,product_id,seller_id,instagram_post_url,purchase_url,starts_at,ends_at,price_krw',
@@ -17,6 +18,14 @@ const textDecoder = new TextDecoder('utf-8', { fatal: true });
 
 function base64Bytes(value) {
   return Uint8Array.from(atob(value), (character) => character.charCodeAt(0));
+}
+
+async function decompressTable(compressed) {
+  if (typeof DecompressionStream === 'undefined') {
+    return textDecoder.decode(gunzipSync(compressed));
+  }
+  const stream = new Blob([compressed]).stream().pipeThrough(new DecompressionStream('gzip'));
+  return new Response(stream).text();
 }
 
 function validateManifest(manifest) {
@@ -40,8 +49,7 @@ async function decodeTable(name, entry, data, encryption) {
   }
   const decrypted = cbc(hexToBytes(encryption.key), hexToBytes(encryption.iv)).decrypt(base64Bytes(data));
   const compressed = base64Bytes(textDecoder.decode(decrypted));
-  const stream = new Blob([compressed]).stream().pipeThrough(new DecompressionStream('gzip'));
-  const csv = textDecoder.decode(base64Bytes(await new Response(stream).text()));
+  const csv = textDecoder.decode(base64Bytes(await decompressTable(compressed)));
   return parse(csv, {
     bom: true,
     skip_empty_lines: true,
