@@ -84,10 +84,24 @@ h2 { font-size: 19px; letter-spacing: -.025em; }
 .details { flex: 1; min-width: 0; text-align: left; padding: 3px 0; border: 0; background: none; display: grid; gap: 4px; }
 .details b { font-size: 15px; line-height: 1.25; }
 .details .meta { font-size: 13px; color: var(--muted); }
-.product-row { padding: 9px; }
-.product-row .details { min-height: clamp(72px, 24vw, 92px); grid-template-columns: clamp(62px, 24vw, 92px) minmax(0, 1fr); align-items: center; gap: 11px; padding: 0; }
-.product-row .product-copy { display: grid; justify-items: start; gap: 4px; padding-right: 32px; }
-.product-row .meta { font-size: 12px; }
+.product-list { gap: 0; }
+.product-row { gap: 2px; padding: 5px 0; border: 0; border-bottom: 1px solid var(--line); border-radius: 0; }
+.product-row:first-child { border-top: 1px solid var(--line); }
+.product-row .details {
+  min-height: 44px;
+  grid-template-columns: minmax(0, max-content) auto;
+  grid-template-areas: "name name" "seller status" "dates dates";
+  justify-content: start;
+  justify-items: start;
+  align-items: center;
+  gap: 2px 7px;
+  padding: 0;
+  overflow-wrap: anywhere;
+}
+.product-row .details b { grid-area: name; }
+.product-row .meta { grid-area: seller; font-size: 12px; }
+.product-row .dates { grid-area: dates; }
+.product-row .pill { grid-area: status; font-size: 11px; line-height: 14px; padding: 1px 6px; }
 .pill[data-state="today-close"] { background: #fbeae0; color: #a3472e; }
 .product-art { display: block; width: 100%; aspect-ratio: 1; border-radius: 11px; background: #e8f0e9; }
 /* Frame the original product photos inside the 1512 × 1100 reference mockup. */
@@ -103,7 +117,7 @@ h2 { font-size: 19px; letter-spacing: -.025em; }
 .product-art:has(.icon) { display: grid; }
 .heart { display: grid; place-items: center; flex: 0 0 44px; min-width: 44px; min-height: 44px; border: 0; border-radius: 8px; background: #edf3ed; color: var(--green); }
 .heart[aria-pressed="true"] .icon { fill: currentColor; }
-.product-row .heart { position: absolute; top: 3px; right: 3px; background: transparent; }
+.product-row .heart { background: transparent; }
 .empty { padding: 13px 0 3px; }
 .empty button { display: block; margin-top: 10px; min-height: 44px; padding-inline: 12px; }
 .banner { margin: var(--banner-gap) var(--inset); padding: 8px 14px; height: var(--banner-height); background: #f5f1e7; border: 1px solid #ded4ba; border-radius: 12px; color: #594726; display: flex; align-items: center; justify-content: space-between; gap: 12px; }

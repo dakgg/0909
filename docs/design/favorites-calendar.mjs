@@ -126,8 +126,8 @@ export function mountFavoritesCalendar({ live = false, home = false } = {}) {
     badge.textContent = statusLabels[state];
   }
 
-  function setArt(art, deal, large = false) {
-    art.className = large ? 'product-art detail-art' : 'product-art';
+  function setArt(art, deal) {
+    art.className = 'product-art detail-art';
     art.setAttribute('aria-hidden', 'true');
     art.replaceChildren();
     delete art.dataset.photo;
@@ -167,7 +167,7 @@ export function mountFavoritesCalendar({ live = false, home = false } = {}) {
     byId('instagram').hidden = live && !deal.instagramUrl;
     byId('detail-message').hidden = true;
     updateHeart(byId('detail-heart'), deal);
-    setArt(byId('detail-art'), deal, true);
+    setArt(byId('detail-art'), deal);
   }
 
   function showDetail(deal, trigger) {
@@ -204,18 +204,13 @@ export function mountFavoritesCalendar({ live = false, home = false } = {}) {
       meta.textContent = `${deal.seller} · ${events.join(' · ')}`;
       button.append(name, meta);
     } else {
-      const art = document.createElement('span');
-      setArt(art, deal);
-      const copy = document.createElement('span');
-      copy.className = 'product-copy';
       const badge = document.createElement('span');
       setStatus(badge, deal);
       const dates = document.createElement('span');
-      dates.className = 'meta';
+      dates.className = 'meta dates';
       dates.textContent = cardSchedule(deal);
       meta.textContent = sellerLabel(deal);
-      copy.append(badge, name, meta, dates);
-      button.append(art, copy);
+      button.append(name, meta, badge, dates);
     }
     button.addEventListener('click', () => showDetail(deal, button));
 
