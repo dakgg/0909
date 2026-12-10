@@ -1,9 +1,19 @@
 export function mountFavoritesCalendar({ live = false, home = false } = {}) {
   const byId = (id) => document.getElementById(id);
   const analytics = window.gonggumoahAnalytics;
-  const koreaDate = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Asia/Seoul', year: 'numeric', month: '2-digit', day: '2-digit' });
+  const koreaClock = new Intl.DateTimeFormat('sv-SE', {
+    timeZone: 'Asia/Seoul', year: 'numeric', month: '2-digit', day: '2-digit',
+    hour: '2-digit', minute: '2-digit', hourCycle: 'h23',
+  });
   const labelDate = new Intl.DateTimeFormat('ko-KR', { timeZone: 'UTC', month: 'long', day: 'numeric', weekday: 'long' });
-  const today = koreaDate.format(new Date());
+  function koreaMinute() {
+    const { year, month, day, hour, minute } = Object.fromEntries(
+      koreaClock.formatToParts(new Date()).map(({ type, value }) => [type, value]),
+    );
+    return `${year}-${month}-${day}T${hour}:${minute}`;
+  }
+  let now = koreaMinute();
+  let today = now.slice(0, 10);
   const dateFromKey = (key) => new Date(`${key}T00:00:00Z`);
   const dateKey = (date) => date.toISOString().slice(0, 10);
   function offsetDate(key, days) {
@@ -29,12 +39,14 @@ export function mountFavoritesCalendar({ live = false, home = false } = {}) {
     starts: from === null ? null : offsetDate(today, from),
     ends: offsetDate(today, to),
   }));
+  const startsLater = (deal, minute = now) => Boolean(deal.starts && `${deal.starts}T${deal.startsTime || '00:00'}` > minute);
+  const hasEnded = (deal, minute = now) => Boolean(deal.ends && `${deal.ends}T${deal.endsTime || '23:59'}` < minute);
   const matchesSchedule = {
     all: () => true,
     'today-open': (deal) => deal.starts === today,
     'today-close': (deal) => deal.ends === today,
-    active: (deal) => !deal.soldOut && deal.starts && deal.ends && deal.starts <= today && today <= deal.ends,
-    upcoming: (deal) => deal.starts > today,
+    active: (deal) => !deal.soldOut && deal.starts && deal.ends && !startsLater(deal) && !hasEnded(deal),
+    upcoming: startsLater,
   };
   const statusLabels = { 'today-open': '오늘 오픈', 'today-close': '오늘 마감', upcoming: '오픈 예정', active: '진행 중', ended: '마감', unknown: '일정 미정', soldOut: '품절' };
   const number = new Intl.NumberFormat('ko-KR');
@@ -90,8 +102,8 @@ export function mountFavoritesCalendar({ live = false, home = false } = {}) {
 
   function setStatus(badge, deal) {
     const state = deal.soldOut ? 'soldOut'
-      : ['today-open', 'today-close', 'upcoming', 'active'].find((name) => matchesSchedule[name](deal))
-        ?? (deal.ends && deal.ends < today ? 'ended' : 'unknown');
+      : hasEnded(deal) ? 'ended'
+      : ['upcoming', 'today-open', 'today-close', 'active'].find((name) => matchesSchedule[name](deal)) ?? 'unknown';
     badge.className = 'pill';
     badge.dataset.state = state;
     badge.textContent = statusLabels[state];
@@ -119,6 +131,11 @@ export function mountFavoritesCalendar({ live = false, home = false } = {}) {
     return deal.account ? `@${deal.account}` : deal.seller;
   }
 
+  function renderDetailScheduleState(deal) {
+    byId('purchase').hidden = !matchesSchedule.active(deal) || (live && !deal.purchaseUrl);
+    setStatus(byId('detail-status'), deal);
+  }
+
   function renderDetail(deal) {
     currentDetail = deal;
     byId('detail-heading').textContent = deal.name;
@@ -129,11 +146,10 @@ export function mountFavoritesCalendar({ live = false, home = false } = {}) {
     byId('detail-end').textContent = formatSchedule(deal.ends, deal.endsTime, true) || '일정 미정';
     byId('detail-checked').hidden = !deal.verified;
     byId('detail-checked').textContent = `마지막 확인 ${formatSchedule(deal.verified, deal.verifiedTime, true)}`;
-    byId('purchase').hidden = !matchesSchedule.active(deal) || (live && !deal.purchaseUrl);
+    renderDetailScheduleState(deal);
     byId('instagram').hidden = live && !deal.instagramUrl;
     byId('detail-message').hidden = true;
     updateHeart(byId('detail-heart'), deal);
-    setStatus(byId('detail-status'), deal);
     setArt(byId('detail-art'), deal, true);
   }
 
@@ -313,6 +329,35 @@ export function mountFavoritesCalendar({ live = false, home = false } = {}) {
     renderCalendar(saved);
   }
 
+  function refreshClock() {
+    const next = koreaMinute();
+    if (next === now) return;
+    const nextDay = next.slice(0, 10);
+    const dayChanged = nextDay !== today;
+    const crossedBoundary = dayChanged || deals.some((deal) => startsLater(deal) !== startsLater(deal, next)
+      || hasEnded(deal) !== hasEnded(deal, next));
+    if (dayChanged && selected === today) {
+      selected = nextDay;
+      month = nextDay.slice(0, 7);
+    }
+    now = next;
+    today = nextDay;
+    if (!crossedBoundary) return;
+
+    const focused = document.activeElement;
+    byId('today-label').textContent = labelDate.format(dateFromKey(today));
+    render();
+    if (currentDetail && byId('detail').open) renderDetailScheduleState(currentDetail);
+    if (focused?.id && !focused.isConnected) byId(focused.id)?.focus({ preventScroll: true });
+  }
+
+  function refreshOnMinute() {
+    setTimeout(() => {
+      refreshClock();
+      refreshOnMinute();
+    }, 60_000 - Date.now() % 60_000);
+  }
+
   const calendarVisible = () => !byId('favorites').hidden && !byId('calendar-view').hidden;
 
   function syncHeader() {
@@ -390,6 +435,10 @@ export function mountFavoritesCalendar({ live = false, home = false } = {}) {
   byId('detail').addEventListener('close', () => { currentDetail = undefined; });
   for (const [id, field] of [['purchase', 'purchaseUrl'], ['instagram', 'instagramUrl']]) {
     byId(id).addEventListener('click', () => {
+      if (id === 'purchase') {
+        refreshClock();
+        if (byId(id).hidden) return;
+      }
       const url = currentDetail?.[field];
       if (url) window.open(url, '_blank', 'noopener');
       else byId('detail-message').hidden = false;
@@ -419,7 +468,11 @@ export function mountFavoritesCalendar({ live = false, home = false } = {}) {
   window.addEventListener('gonggumoah:analytics-consent', ({ detail }) => {
     if (analytics?.setConsent(detail) && calendarVisible()) analytics.track('favorites_calendar_view');
   });
+  document.addEventListener('visibilitychange', () => {
+    if (!document.hidden) refreshClock();
+  });
   render();
+  refreshOnMinute();
   if (home || new URLSearchParams(location.search).get('view') === 'home') {
     showSection('home');
     showView('list');
