@@ -6,7 +6,9 @@
 | --- | --- | --- |
 | 1. 로컬 검증 | Next.js를 정적으로 내보내고 맥에서 제공한다. 같은 Wi-Fi에서 아이폰 브라우저로 확인한다. | Git에 있는 운영 CSV로 빌드하고, 포함된 데이터를 브라우저에서 복호화해 표시한다. |
 | 2. 공개 정적 웹 | 웹 빌드를 정적 호스팅에 올리고, CDN에 운영 데이터 패키지를 게시한다. | 접속·새로고침 시 버전 파일을 확인하고 해시가 달라진 파일만 내려받는다. |
-| 3. 계정 기능 | 이용 반응을 확인한 뒤 Supabase 도입을 결정한다. 첫 적용 범위는 로그인과 계정별 찜 저장이다. | 브라우저 찜의 공구 ID를 계정 데이터와 연결한다. 공개 공구는 기존 시트·CDN 경로로 갱신할 수 있다. |
+| 3. 스토어 앱 | iOS는 App Store, Android는 Google Play에 배포한다. 두 앱의 패키징은 Capacitor를 기준으로 준비한다. | 앱에 기본 패키지를 포함하고, 공개 웹과 같은 CDN 버전 파일을 확인한다. |
+
+계정별 기능은 별도 도입 과제다. 이용 반응을 확인한 뒤 Supabase Auth와 PostgreSQL을 연결할지 결정한다.
 
 ## 현재 채택 기술
 
@@ -21,6 +23,16 @@
 | 로컬 호스팅 | Python 3 정적 HTTP 서버 | Next.js가 내보낸 `out/`을 제공한다. |
 
 [Next.js 정적 내보내기](https://nextjs.org/docs/app/guides/static-exports) · [Supabase의 Next.js 연동](https://supabase.com/docs/guides/getting-started/quickstarts/nextjs)
+
+## 플랫폼별 배포와 광고
+
+| 대상 | 빌드 및 배포 | 광고 |
+| --- | --- | --- |
+| 웹 · 홈 화면 웹앱 | Next.js 정적 결과물 `out/`을 웹 호스팅에 배포 | 공개 도메인 심사 후 AdSense |
+| iOS | Capacitor에 `out/`을 포함하고 Xcode로 App Store 제출 | iOS용 AdMob 앱과 광고 단위 |
+| Android | Capacitor에 `out/`을 포함하고 Android Studio로 Google Play 제출 | Android용 AdMob 앱과 광고 단위 |
+
+홈·찜·캘린더 화면과 공개 공구 데이터는 세 플랫폼에서 공유한다. 스토어 앱에서는 네이티브 광고 SDK를 통해 AdMob을 연결한다. iOS와 Android는 앱 ID와 광고 단위를 각각 등록한다. 현재 구현과 검증 범위는 로컬 웹이다. [Capacitor 시작하기](https://capacitorjs.com/docs/getting-started) · [AdSense 사이트 관리](https://support.google.com/adsense/answer/12131223) · [AdMob 앱 설정](https://support.google.com/admob/answer/9989980)
 
 ## 로컬 웹 빌드
 
@@ -85,7 +97,7 @@ CSV는 `data/deals.csv`, `data/products.csv`, `data/sellers.csv`에 보관하고
 ### 앱 버전과 공구 데이터 갱신
 
 - 홈 화면에 추가한 웹앱은 현재 사이트를 열기 때문에 시트 변경분을 SheetLoader로 가져와 정적 웹에 배포하면 다음 접속이나 새로고침 때 새 공구 내용을 표시한다. [Apple의 웹앱 설치 안내](https://support.apple.com/guide/iphone/open-as-web-app-iphea86e5236/ios)
-- 향후 App Store에 앱을 배포한다면, 앱이 실행되거나 새로고침될 때 Cloudflare에 게시된 `/data/version.txt`를 HTTPS로 확인하고 바뀐 데이터 파일을 기존 화면에 표시하도록 설계한다. 공구 추가, 가격·마감일 변경, 품절 처리는 데이터 재배포로 반영한다. 앱 기능이나 실행 코드를 바꾸는 변경은 새 앱 버전으로 제출한다. [App Review 지침 2.5.2](https://developer.apple.com/app-store/review/guidelines/#software-requirements)
+- iOS와 Android 앱은 실행 시 CDN의 `/data/version.txt`를 HTTPS로 확인하도록 설계한다. 공구 추가, 가격·마감일 변경, 품절 처리는 데이터 재배포로 반영한다. 앱 기능이나 실행 코드를 바꾸는 변경은 각 스토어에 새 앱 버전으로 제출한다. [App Review 지침 2.5.2](https://developer.apple.com/app-store/review/guidelines/#software-requirements)
 - 이미 배포된 앱도 새 데이터를 읽을 수 있도록 테이블의 필드와 타입을 호환되게 유지한다. 찜이 이어지도록 공구의 고정 ID를 보존한다.
 
 ## 첫 버전 운영 기준
@@ -98,11 +110,12 @@ CSV는 `data/deals.csv`, `data/products.csv`, `data/sellers.csv`에 보관하고
 
 - Google AdSense의 웹용 스크립트와 수동 반응형 디스플레이 광고 단위를 사용한다. 홈 배너와 찜 배너의 광고 단위 ID를 구분한다. 찜의 목록·캘린더 전환과 날짜 선택은 같은 광고 영역의 표시 상태에만 반영한다. 자동 광고는 끄고 UI 목업의 배너 위치를 사용한다. [Google 디스플레이 광고 단위](https://support.google.com/adsense/answer/9274025) · [Google 광고 자동 새로고침 정책](https://support.google.com/adsense/answer/1346295?hl=ko)
 - 운영 도메인을 AdSense에 등록해 심사를 받고, 발급된 광고 판매자 정보를 `public/ads.txt`로 배포해 사이트 루트에서 제공한다. 모바일 Safari와 아이폰 홈 화면에서 실행한 웹앱은 각각 광고 표시와 레이아웃을 확인한다. [AdSense 사이트 관리](https://support.google.com/adsense/answer/12131223)
+- iOS와 Android는 Google Mobile Ads SDK를 사용한다. 네이티브 빌드에서는 테스트 광고로 배치를 확인하고, 스토어에 연결한 앱은 개발자 웹사이트의 `app-ads.txt` 검증과 AdMob 준비 상태 심사를 거친다. [iOS SDK](https://developers.google.com/admob/ios/quick-start) · [Android SDK](https://developers.google.com/admob/android/next-gen/quick-start) · [테스트 광고](https://support.google.com/admob/answer/9388275) · [앱 광고 검증](https://support.google.com/admob/answer/14538460)
 - 광고 도입 시 처리방침에 광고 제공업체와 실제 데이터 처리 방식, 쿠키·IP 주소 등 사용 기술을 명시한다. 찜 ID 목록은 광고 요청에 포함하지 않는다. [Google 게시자 개인정보 공개 정책](https://support.google.com/publisherpolicies/answer/10437794)
 
 ## GA4 잔존율 측정
 
-- 운영 웹앱을 GA4 웹 데이터 스트림에 등록하고 측정 ID를 Next.js 공통 레이아웃에서 제공한다. 속성 시간대는 `Asia/Seoul`로 설정한다. 네이티브 iOS 앱 출시 시 Firebase Analytics를 연결하고 웹과 iOS는 각 데이터 스트림을 기준으로 본다. [GA4 웹 태그 설정](https://support.google.com/analytics/answer/14183469?hl=ko) · [Firebase Analytics 시작하기](https://firebase.google.com/docs/analytics/get-started?hl=ko)
+- 운영 웹앱을 GA4 웹 데이터 스트림에 등록하고 측정 ID를 Next.js 공통 레이아웃에서 제공한다. 속성 시간대는 `Asia/Seoul`로 설정한다. 스토어 앱 출시 시 Firebase Analytics를 연결하고 웹, iOS, Android의 각 데이터 스트림을 기준으로 본다. [GA4 웹 태그 설정](https://support.google.com/analytics/answer/14183469?hl=ko) · [Firebase Analytics 시작하기](https://firebase.google.com/docs/analytics/get-started?hl=ko)
 - GA4의 코호트 탐색에서 진입 기준은 최초 방문, 재방문 기준은 웹의 `page_view`로 둔다. 일 단위·표준 계산·코호트 사용자 비율을 사용해 각 최초 방문 집단이 1일째(D1), 7일째(D7), 30일째(D30)에 다시 방문한 비율을 본다. 각 지표는 해당 날짜까지 관측이 끝난 집단으로 판단한다. [GA4 코호트 탐색](https://support.google.com/analytics/answer/9670133?hl=ko)
 - 찜 추가와 캘린더 열기는 별도 이벤트 `favorite_add`와 `favorites_calendar_view`로 집계해 기능 사용을 확인한다. 이벤트에는 찜 목록, 이메일, 상품 ID를 넣지 않는다. GA4가 재방문을 구분하는 분석 쿠키나 식별자는 실제 처리에 맞춰 처리방침에 안내하고, 측정 활성화 전에 적용할 동의 설정을 검토한다. [GA4 쿠키와 사용자 식별](https://developers.google.com/tag-platform/security/concepts/cookies) · [Google 태그 개인정보 설정](https://developers.google.com/tag-platform/security/guides/privacy)
 - 운영 측정을 시작하기 전에 테스트 환경의 DebugView에서 페이지 조회와 두 이벤트가 들어오는지 확인한다. 운영 코호트는 실제 방문이 쌓인 뒤 확인한다. [GA4 DebugView](https://support.google.com/analytics/answer/7201382?hl=ko)

@@ -1,6 +1,6 @@
 # 공구모아 출시 서류 체크리스트
 
-첫 출시 범위는 홈 화면에 추가할 수 있는 웹앱이다. 이용자는 가입 없이 공구 일정을 탐색하고 같은 브라우저에 찜을 저장한다. 주문·결제·배송은 외부 판매처에서 진행된다. 공구모아는 시안용 이름이며 공개 전에 최종 서비스명을 확인한다. [화면 설계](../ui-flow.md) · [기술 스택](../tech-stack.md)
+배포 대상은 웹, iOS, Android다. 먼저 로컬 웹을 검증하고, 공개 웹과 스토어 앱을 준비한다. 초기 버전의 이용자는 가입 없이 공구 일정을 탐색하고 사용 중인 브라우저 또는 앱에 찜을 저장한다. 주문·결제·배송은 외부 판매처에서 진행된다. 공구모아는 시안용 이름이며 공개 전에 최종 서비스명을 확인한다. [화면 설계](../ui-flow.md) · [기술 스택](../tech-stack.md)
 
 ## 공개할 문서
 
@@ -29,14 +29,15 @@
 | --- | --- |
 | GA4 | 현재 캘린더 목업의 측정 ID는 비어 있다. 운영에서 활성화하면 선택 동의 이후에 Google 태그가 로드되는지 확인한다. 페이지 조회, 찜 추가, 캘린더 열기와 쿠키·기기 또는 브라우저 정보 등 실제 전송 항목을 기록한다. 찜 목록, 상품 ID, 이메일, 검색어가 전송되지 않는지 점검한다. 향상된 측정, 보유 기간과 새 활동 시 기간 재설정, 광고 기능 설정을 확인한다. 이용자에게 목적·항목·기간, 분석을 거부하거나 철회하는 실제 경로와 효과를 안내한다. |
 | AdSense | 현재 설계의 광고 위치는 목업 기준이다. 실제로 연결할 때 광고 제공자, 쿠키·웹 비콘·IP 주소 등 처리 기술과 항목, 맞춤 광고 여부, 선택·거부 방법을 처리방침에 반영한다. GA4 분석 동의와 광고 선택을 각각 적용하고 찜 목록이 광고 요청에 포함되지 않는지 확인한다. 서비스 제공 지역에 적용되는 동의 요건도 확인한다. |
+| AdMob | 스토어 앱에 iOS·Android별 앱 ID와 광고 단위를 적용한다. 테스트 광고로 기기별 동작을 확인하고, SDK의 실제 수집 항목을 앱 개인정보 답변과 Google Play 데이터 보안 양식에 반영한다. 스토어에 연결한 앱의 `app-ads.txt`와 광고 준비 상태를 확인한다. [테스트 광고](https://support.google.com/admob/answer/9388275) · [앱 광고 검증](https://support.google.com/admob/answer/14538460) |
 
 - [ ] 출시 빌드에서 최초 방문, 동의하지 않음, 동의, 철회 및 새로고침을 각각 시험해 스크립트 로드, 쿠키, 전송 요청과 문서가 일치하는지 확인한다. [Google 태그 동의 설정](https://developers.google.com/tag-platform/security/guides/consent) · [GA4 데이터 보호](https://support.google.com/analytics/answer/6004245) · [GA4 보유 기간](https://support.google.com/analytics/answer/7667196) · [AdSense 개인정보 공개 요건](https://support.google.com/publisherpolicies/answer/10437794)
 
-## 스토어 배포를 선택하는 경우
+## 스토어 제출 준비
 
 | 대상 | 제출 준비 |
 | --- | --- |
 | App Store | 앱 안과 App Store Connect에 공개 개인정보 처리방침 URL을 연결하고 지원 URL을 등록한다. 앱과 제3자 SDK의 실제 수집 항목, 목적, 사용자 연결·추적 여부로 앱 개인정보 공개 답변을 작성한다. 적용되는 SDK 서명·개인정보 매니페스트·추적 권한을 확인한다. 심사 메모에 실물 구매가 외부 판매처에서 이뤄지는 점과 검색·찜 확인 경로를 적는다. 별도 라이선스 계약을 제출하지 않으면 Apple 표준 EULA가 적용된다. |
-| Google Play | Android 출시를 결정하면 앱 안과 Play Console에 공개 처리방침 링크를 제공하고 최종 바이너리와 SDK 기준으로 데이터 보안 양식을 작성한다. 계정 생성을 도입하는 경우 앱 안과 앱 밖에서 삭제를 요청할 수 있는 경로를 제공한다. |
+| Google Play | 앱 안과 Play Console에 공개 처리방침 링크를 제공하고 최종 바이너리와 SDK 기준으로 데이터 보안 양식을 작성한다. 계정 생성을 도입하는 경우 앱 안과 앱 밖에서 삭제를 요청할 수 있는 경로를 제공한다. |
 
 [App Review 지침](https://developer.apple.com/app-store/review/guidelines/) · [App Store 앱 개인정보 공개](https://developer.apple.com/app-store/app-privacy-details/) · [Apple 타사 SDK 요건](https://developer.apple.com/support/third-party-SDK-requirements/) · [App Store 라이선스 계약](https://developer.apple.com/help/app-store-connect/manage-app-information/provide-a-custom-license-agreement/) · [Google Play 사용자 데이터 정책](https://support.google.com/googleplay/android-developer/answer/10144311) · [Google Play 계정 삭제 요건](https://support.google.com/googleplay/android-developer/answer/13327111)
