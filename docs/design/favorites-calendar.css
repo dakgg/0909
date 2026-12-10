@@ -167,7 +167,6 @@ dialog::backdrop { background: #61786b48; }
 .schedule div + div { border-top: 1px solid var(--line); }
 .schedule dt { color: var(--green); font-weight: 700; }
 .schedule dd { margin: 0; }
-.checked { margin: 15px 0 20px; font-size: 12px; }
 .action { display: grid; place-content: center; width: 100%; margin-top: 10px; min-height: 48px; padding: 8px; border-radius: 12px; font-weight: 700; }
 .primary { border: 0; background: var(--green); color: white; }
 .outline { background: var(--surface); }

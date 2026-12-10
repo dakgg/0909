@@ -51,8 +51,6 @@ export function mountFavoritesCalendar({ live = false, home = false } = {}) {
     photo: index < 4 ? id : null,
     startsTime: '10:00',
     endsTime: '23:59',
-    verified: today,
-    verifiedTime: '11:20',
     starts: from === null ? null : offsetDate(today, from),
     ends: offsetDate(today, to),
   }));
@@ -160,8 +158,6 @@ export function mountFavoritesCalendar({ live = false, home = false } = {}) {
     byId('detail-price').textContent = deal.price == null ? '' : `${number.format(deal.price)}원`;
     byId('detail-start').textContent = formatSchedule(deal.starts, deal.startsTime, true) || '일정 미정';
     byId('detail-end').textContent = formatSchedule(deal.ends, deal.endsTime, true) || '일정 미정';
-    byId('detail-checked').hidden = !deal.verified;
-    byId('detail-checked').textContent = `마지막 확인 ${formatSchedule(deal.verified, deal.verifiedTime, true)}`;
     renderDetailScheduleState(deal);
     byId('instagram').hidden = live && !deal.instagramUrl;
     byId('detail-message').hidden = true;

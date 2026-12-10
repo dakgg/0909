@@ -4,12 +4,12 @@ import { bytesToHex, hexToBytes } from '@noble/hashes/utils.js';
 import { parse } from 'csv-parse/browser/esm/sync';
 
 const columns = {
-  deals: 'id,product_id,seller_id,instagram_post_url,purchase_url,starts_at,ends_at,price_krw,verified_at',
+  deals: 'id,product_id,seller_id,instagram_post_url,purchase_url,starts_at,ends_at,price_krw',
   products: 'id,name,brand,category',
   sellers: 'id,name,instagram_handle,instagram_url',
 };
-// Older bundled, cached, or CDN snapshots can still contain this column.
-const legacyDealsColumns = columns.deals.replace(',verified_at', ',sold_out,verified_at');
+// Older bundled, cached, or CDN snapshots can still contain these columns.
+const legacyDealsColumns = [columns.deals + ',verified_at', columns.deals + ',sold_out,verified_at'];
 const names = Object.keys(columns);
 const hashPattern = /^[0-9a-f]{64}$/;
 const textEncoder = new TextEncoder();
@@ -47,7 +47,7 @@ async function decodeTable(name, entry, data, encryption) {
     skip_empty_lines: true,
     columns(header) {
       const actual = header.join(',');
-      const isLegacyDeals = name === 'deals' && actual === legacyDealsColumns;
+      const isLegacyDeals = name === 'deals' && legacyDealsColumns.includes(actual);
       if (actual !== columns[name] && !isLegacyDeals) throw new Error(name + '의 CSV 열이 일치하지 않아요.');
       return header;
     },
@@ -90,7 +90,6 @@ function joinDeals(tables) {
     if (!product?.name || !seller?.name) throw new Error('공구에 연결된 상품이나 셀러가 없어요.');
     const start = parseDate(row.starts_at);
     const end = parseDate(row.ends_at);
-    const verified = parseDate(row.verified_at);
     const price = row.price_krw ? Number(row.price_krw) : null;
     if (price !== null && (!Number.isSafeInteger(price) || price < 0)) {
       throw new Error('공구 가격이 올바르지 않아요.');
@@ -99,7 +98,7 @@ function joinDeals(tables) {
       id: row.id, name: product.name, brand: product.brand, category: product.category,
       seller: seller.name, account: seller.instagram_handle.replace(/^@/, ''),
       starts: start.date, startsTime: start.time, ends: end.date, endsTime: end.time,
-      verified: verified.date, verifiedTime: verified.time, price,
+      price,
       purchaseUrl: optionalUrl(row.purchase_url),
       instagramUrl: optionalUrl(row.instagram_post_url),
     };
