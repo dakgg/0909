@@ -1,0 +1,51 @@
+name: iPhone simulator build
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [master]
+    paths:
+      - '.github/workflows/iphone-build.yml'
+      - 'app/**'
+      - 'web/**'
+      - 'data/*.csv'
+      - 'docs/design/favorites-calendar.*'
+      - 'docs/design/retention-analytics.js'
+      - 'docs/design/app-icon/**'
+      - 'ios/**'
+      - 'public/**'
+      - 'scripts/**'
+      - 'SheetLoader'
+      - '.gitmodules'
+      - 'capacitor.config.json'
+      - 'next.config.mjs'
+      - 'package*.json'
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: xcode-27
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          submodules: recursive
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          cache: npm
+      - uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: '9.0.x'
+      - run: npm ci
+      - run: npm run ios:build
+      - name: Zip the simulator app
+        run: ditto -c -k --keepParent .build/ios/Build/Products/Debug-iphonesimulator/App.app "$RUNNER_TEMP/iphone-simulator.zip"
+      - uses: actions/upload-artifact@v6
+        with:
+          name: iphone-simulator
+          path: ${{ runner.temp }}/iphone-simulator.zip
+          if-no-files-found: error

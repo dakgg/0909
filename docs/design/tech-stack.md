@@ -29,10 +29,24 @@
 | 대상 | 빌드 및 배포 | 광고 |
 | --- | --- | --- |
 | 웹 · 홈 화면 웹앱 | Next.js 정적 결과물 `out/`을 웹 호스팅에 배포 | 공개 도메인 심사 후 AdSense |
-| iOS | Capacitor에 `out/`을 포함하고 Xcode로 App Store 제출 | iOS용 AdMob 앱과 광고 단위 |
+| iOS | Capacitor에 `out/`을 동기화하고 iPhone 전용 Xcode 타깃으로 빌드 | iOS용 AdMob 앱과 광고 단위 |
 | Android | Capacitor에 `out/`을 포함하고 Android Studio로 Google Play 제출 | Android용 AdMob 앱과 광고 단위 |
 
-홈·찜·캘린더 화면과 공개 공구 데이터는 세 플랫폼에서 공유한다. 스토어 앱에서는 네이티브 광고 SDK를 통해 AdMob을 연결한다. iOS와 Android는 앱 ID와 광고 단위를 각각 등록한다. 현재 구현과 검증 범위는 로컬 웹이다. [Capacitor 시작하기](https://capacitorjs.com/docs/getting-started) · [AdSense 사이트 관리](https://support.google.com/adsense/answer/12131223) · [AdMob 앱 설정](https://support.google.com/admob/answer/9989980)
+홈·찜·캘린더 화면과 공개 공구 데이터는 세 플랫폼에서 공유한다. 스토어 앱에서는 네이티브 광고 SDK를 통해 AdMob을 연결할 계획이다. iOS와 Android는 앱 ID와 광고 단위를 각각 등록한다. [Capacitor 시작하기](https://capacitorjs.com/docs/getting-started) · [AdSense 사이트 관리](https://support.google.com/adsense/answer/12131223) · [AdMob 앱 설정](https://support.google.com/admob/answer/9989980)
+
+### iPhone 빌드
+
+macOS에서 Xcode 27 이상, Node.js 24, .NET 9 호환 SDK와 .NET 9 런타임을 준비한다. 처음 설치한 Xcode는 앱이나 터미널에서 라이선스를 검토하고 초기 설정을 마친다.
+
+```sh
+git submodule update --init --recursive
+npm ci
+npm run ios:build
+```
+
+`ios:build`는 공구 데이터 패키징, Next.js 정적 빌드, Capacitor iOS 동기화, 서명 없는 iPhone 시뮬레이터용 Xcode 빌드를 순서대로 실행한다. 결과는 `.build/ios/Build/Products/Debug-iphonesimulator/App.app`이다. `npm run ios:sync`로 네이티브 프로젝트를 갱신한 뒤 `npm run ios:open`으로 Xcode에서 열 수 있다. 로컬 빌드는 작업 폴더의 CSV를 사용하고 GitHub Actions의 `iPhone simulator build`는 체크아웃한 커밋의 CSV를 사용한다.
+
+프로젝트 타깃은 iPhone으로 설정한다. 기본 Bundle ID는 `com.dakgg.gonggumoah`이며 개발자 팀에 등록할 때 확정한다. TestFlight와 App Store 제출은 Apple Developer 팀 등록 후 Xcode에서 서명할 팀을 선택하고 기기용 아카이브를 만들어 진행한다. [스토어 등록 자료](release/app-store/listing-ko.md) · [Capacitor 환경 설정](https://capacitorjs.com/docs/getting-started/environment-setup)
 
 ## 로컬 웹 빌드
 

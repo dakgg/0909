@@ -10,7 +10,7 @@ export const viewport = { viewportFit: 'cover' };
 export default function Layout({ children }) {
   return (
     <html lang="ko">
-      <body>{children}</body>
+      <body className={process.env.GONGGUMOAH_IOS_BUILD === '1' ? 'ios-build' : undefined}>{children}</body>
     </html>
   );
 }

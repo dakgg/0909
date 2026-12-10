@@ -98,6 +98,7 @@ h2 { font-size: 19px; letter-spacing: -.025em; }
 .cards .banner { margin: 2px 0; min-height: 92px; }
 .banner div { display: grid; gap: 4px; }
 .banner span { font-size: 12px; }
+.ios-build .banner { display: none; }
 .tab-bar {
   position: fixed;
   inset: auto 0 0;
