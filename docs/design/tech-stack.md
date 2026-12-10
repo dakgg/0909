@@ -14,7 +14,7 @@
 
 | 영역 | 기술 | 역할 |
 | --- | --- | --- |
-| 웹 | Next.js 16 App Router, React 19, JavaScript, CSS | 정적 홈페이지와 화면 로직을 제공한다. 홈·찜은 하단 탭으로 이동하고, 검색·필터·상세·캘린더는 브라우저에서 동작한다. |
+| 웹 | Next.js 16 App Router, React 19, JavaScript, CSS | 정적 홈페이지와 화면 로직을 제공한다. 홈·검색·찜은 하단 탭으로 이동하고, 필터·상세·캘린더는 브라우저에서 동작한다. |
 | 개발·빌드 | Node.js 24 LTS, npm, .NET 9 | `npm ci`로 설치하고 `npm run build`로 웹을 빌드한다. .NET 9 호환 SDK와 런타임에서 시트 동기화·데이터 패키징 도구를 실행한다. |
 | 공구 원본 | Google Sheets, SheetLoader, Git | 운영 스프레드시트 하나의 `deals`, `products`, `sellers` 탭을 `data/`의 CSV 세 개로 읽는다. 소스 CSV 변경은 Git으로 추적한다. |
 | 데이터 패키징 | SheetEncryptor, SHA-256 | CSV를 `.dat`로 암호화하고 패키지와 파일별 해시를 `version.txt`에 기록한다. |
@@ -32,7 +32,7 @@
 | iOS | Capacitor에 `out/`을 동기화하고 iPhone 전용 Xcode 타깃으로 빌드 | iOS용 AdMob 앱과 광고 단위 |
 | Android | Capacitor에 `out/`을 포함하고 Android Studio로 Google Play 제출 | Android용 AdMob 앱과 광고 단위 |
 
-홈·찜·캘린더 화면과 공개 공구 데이터는 세 플랫폼에서 공유한다. 스토어 앱에서는 네이티브 광고 SDK를 통해 AdMob을 연결할 계획이다. iOS와 Android는 앱 ID와 광고 단위를 각각 등록한다. [Capacitor 시작하기](https://capacitorjs.com/docs/getting-started) · [AdSense 사이트 관리](https://support.google.com/adsense/answer/12131223) · [AdMob 앱 설정](https://support.google.com/admob/answer/9989980)
+홈·검색·찜 화면과 공개 공구 데이터는 세 플랫폼에서 공유한다. 스토어 앱에서는 네이티브 광고 SDK를 통해 AdMob을 연결할 계획이다. iOS와 Android는 앱 ID와 광고 단위를 각각 등록한다. [Capacitor 시작하기](https://capacitorjs.com/docs/getting-started) · [AdSense 사이트 관리](https://support.google.com/adsense/answer/12131223) · [AdMob 앱 설정](https://support.google.com/admob/answer/9989980)
 
 ### iPhone 빌드
 

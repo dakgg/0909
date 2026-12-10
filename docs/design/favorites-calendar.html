@@ -15,8 +15,12 @@
     </header>
     <main>
       <section id="home" hidden>
-        <h1>오늘의 공구</h1>
+        <h1 tabindex="-1">오늘의 공구</h1>
         <p id="today-label" class="muted"></p>
+        <div id="all-deals" class="cards product-list"></div>
+      </section>
+      <section id="search-view" hidden>
+        <h1 tabindex="-1">공구 검색</h1>
         <label class="search">
           <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4 4"/></svg>
           <input id="search" type="search" placeholder="상품명이나 브랜드로 검색" aria-label="상품명이나 브랜드로 검색">
@@ -34,11 +38,11 @@
           <option>육아</option>
           <option>식품</option>
         </select>
-        <h2 id="home-results">전체 공구</h2>
-        <div id="all-deals" class="cards product-list"></div>
+        <h2 id="search-results">전체 공구</h2>
+        <div id="search-deals" class="cards product-list"></div>
       </section>
       <section id="favorites">
-        <h1>찜한 공구</h1>
+        <h1 tabindex="-1">찜한 공구</h1>
         <p id="favorite-count" class="muted" aria-live="polite"></p>
         <div class="switch" role="group" aria-label="찜 보기 방식">
           <button id="list-button" type="button" aria-controls="list" aria-pressed="false">목록</button>
@@ -69,8 +73,9 @@
     </main>
     <footer class="bottom-bar">
       <nav class="tab-bar" aria-label="하단 탐색">
-        <button id="home-tab" type="button"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m3 10 9-8 9 8v11H3z"/></svg>홈</button>
-        <button id="favorites-tab" type="button" aria-current="page"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.8 5.8a5.2 5.2 0 0 0-7.4 0L12 7.2l-1.4-1.4a5.2 5.2 0 0 0-7.4 7.4l1.4 1.4L12 22l7.4-7.4 1.4-1.4a5.2 5.2 0 0 0 0-7.4z"/></svg>찜</button>
+        <button id="home-tab" type="button" aria-controls="home"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m3 10 9-8 9 8v11H3z"/></svg>홈</button>
+        <button id="search-tab" type="button" aria-controls="search-view"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4 4"/></svg>검색</button>
+        <button id="favorites-tab" type="button" aria-controls="favorites" aria-current="page"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.8 5.8a5.2 5.2 0 0 0-7.4 0L12 7.2l-1.4-1.4a5.2 5.2 0 0 0-7.4 7.4l1.4 1.4L12 22l7.4-7.4 1.4-1.4a5.2 5.2 0 0 0 0-7.4z"/></svg>찜</button>
       </nav>
       <aside class="banner" aria-label="광고">
         <div><span>광고</span><strong>배너 광고 영역</strong></div>

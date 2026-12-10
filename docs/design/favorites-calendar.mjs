@@ -17,6 +17,7 @@ const currentDealId = (id) => legacyDealIds.get(id) ?? id;
 
 export function mountFavoritesCalendar({ live = false, home = false } = {}) {
   const byId = (id) => document.getElementById(id);
+  const tabs = document.querySelectorAll('.tab-bar button');
   const analytics = window.gonggumoahAnalytics;
   const koreaClock = new Intl.DateTimeFormat('sv-SE', {
     timeZone: 'Asia/Seoul', year: 'numeric', month: '2-digit', day: '2-digit',
@@ -110,7 +111,7 @@ export function mountFavoritesCalendar({ live = false, home = false } = {}) {
     dialog.addEventListener('close', () => {
       const target = trigger.id ? byId(trigger.id) ?? trigger : trigger;
       if (target.isConnected) target.focus();
-      else (byId('home').hidden ? byId('favorites-tab') : byId('home-tab')).focus();
+      else document.querySelector('.tab-bar [aria-current="page"]').focus();
     }, { once: true });
     dialog.showModal();
   }
@@ -279,6 +280,7 @@ export function mountFavoritesCalendar({ live = false, home = false } = {}) {
     byId('search').value = '';
     byId('category').value = '';
     selectFilter('all');
+    byId('filters').querySelector('[data-filter="all"]').focus();
   }
 
   function selectFilter(next) {
@@ -286,7 +288,7 @@ export function mountFavoritesCalendar({ live = false, home = false } = {}) {
     for (const button of byId('filters').children) {
       button.setAttribute('aria-pressed', String(button.dataset.filter === filter));
     }
-    renderHome();
+    renderSearch();
   }
 
   function emptyWithAction(text, label, action) {
@@ -300,21 +302,27 @@ export function mountFavoritesCalendar({ live = false, home = false } = {}) {
     return message;
   }
 
-  function renderHome() {
+  function renderSearch() {
     const query = byId('search').value.trim().toLocaleLowerCase('ko');
     const category = byId('category').value;
     const matching = deals.filter((deal) => matchesSchedule[filter](deal)
       && (!category || deal.category === category)
       && `${deal.name} ${deal.brand ?? ''} ${deal.seller} ${deal.account}`.toLocaleLowerCase('ko').includes(query));
-    byId('home-results').textContent = query || category || filter !== 'all' ? '검색 결과' : '전체 공구';
-    const rows = matching.map((deal) => row(deal, 'all'));
-    byId('all-deals').replaceChildren(...(rows.length ? rows : [emptyWithAction('조건에 맞는 공구가 없어요.', '필터 초기화', resetFilters)]));
+    const filtered = query || category || filter !== 'all';
+    byId('search-results').textContent = filtered ? '검색 결과' : '전체 공구';
+    const rows = matching.map((deal) => row(deal, 'search'));
+    if (!rows.length) rows.push(filtered
+      ? emptyWithAction('조건에 맞는 공구가 없어요.', '필터 초기화', resetFilters)
+      : empty('표시할 공구가 없어요.'));
+    byId('search-deals').replaceChildren(...rows);
   }
 
   function render() {
     const saved = favoriteDeals();
     byId('favorite-count').textContent = canPersist ? `이 브라우저에서 찜한 공구 ${saved.length}개` : `찜한 공구 ${saved.length}개 · 이 브라우저에 저장할 수 없어요`;
-    renderHome();
+    const homeRows = deals.map((deal) => row(deal, 'all'));
+    byId('all-deals').replaceChildren(...(homeRows.length ? homeRows : [empty('표시할 공구가 없어요.')]));
+    renderSearch();
     const rows = saved.length ? saved.map((deal) => row(deal, 'list')) : [emptyWithAction('찜한 공구가 없어요.', '공구 둘러보기', () => showSection('home'))];
     byId('list').replaceChildren(...rows);
     renderCalendar(saved);
@@ -356,17 +364,22 @@ export function mountFavoritesCalendar({ live = false, home = false } = {}) {
     byId('service-button').hidden = calendarVisible();
   }
 
-  function showSection(section) {
+  function showSection(section, moveFocus = true) {
     const wasVisible = calendarVisible();
-    const changed = byId(section).hidden;
-    for (const id of ['home', 'favorites']) {
+    const panel = byId(section);
+    const changed = panel.hidden;
+    for (const tab of tabs) {
+      const id = tab.getAttribute('aria-controls');
       const active = id === section;
       byId(id).hidden = !active;
-      if (active) byId(`${id}-tab`).setAttribute('aria-current', 'page');
-      else byId(`${id}-tab`).removeAttribute('aria-current');
+      if (active) tab.setAttribute('aria-current', 'page');
+      else tab.removeAttribute('aria-current');
     }
     syncHeader();
-    if (changed) scrollTo(0, 0);
+    if (changed) {
+      scrollTo(0, 0);
+      if (moveFocus) panel.querySelector('h1').focus({ preventScroll: true });
+    }
     if (!wasVisible && calendarVisible()) analytics?.track('favorites_calendar_view');
   }
 
@@ -404,8 +417,9 @@ export function mountFavoritesCalendar({ live = false, home = false } = {}) {
   }
 
   byId('today-label').textContent = labelDate.format(dateFromKey(today));
-  byId('home-tab').addEventListener('click', () => showSection('home'));
-  byId('favorites-tab').addEventListener('click', () => showSection('favorites'));
+  for (const tab of tabs) {
+    tab.addEventListener('click', () => showSection(tab.getAttribute('aria-controls')));
+  }
   byId('list-button').addEventListener('click', () => showView('list'));
   byId('calendar-button').addEventListener('click', () => showView('calendar'));
   byId('previous').addEventListener('click', () => moveMonth(-1));
@@ -415,8 +429,8 @@ export function mountFavoritesCalendar({ live = false, home = false } = {}) {
     month = today.slice(0, 7);
     renderCalendar(favoriteDeals());
   });
-  byId('search').addEventListener('input', renderHome);
-  byId('category').addEventListener('change', renderHome);
+  byId('search').addEventListener('input', renderSearch);
+  byId('category').addEventListener('change', renderSearch);
   for (const button of byId('filters').children) {
     button.addEventListener('click', () => selectFilter(button.dataset.filter));
   }
@@ -470,8 +484,9 @@ export function mountFavoritesCalendar({ live = false, home = false } = {}) {
   });
   render();
   refreshOnMinute();
-  if (home || new URLSearchParams(location.search).get('view') === 'home') {
-    showSection('home');
+  const initialView = home ? 'home' : new URLSearchParams(location.search).get('view');
+  if (initialView === 'home' || initialView === 'search') {
+    showSection(initialView === 'home' ? 'home' : 'search-view', false);
     showView('list');
   }
   return (loaded) => {
