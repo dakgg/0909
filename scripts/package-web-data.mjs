@@ -12,7 +12,7 @@ const output = join(root, 'public', 'data');
 const envDirectory = join(root, 'env');
 const lock = join(input, '.sync');
 const tables = {
-  deals: 'id,product_id,seller_id,instagram_post_url,purchase_url,starts_at,ends_at,price_krw,sold_out,verified_at',
+  deals: 'id,product_id,seller_id,instagram_post_url,purchase_url,starts_at,ends_at,price_krw,verified_at',
   products: 'id,name,brand,category',
   sellers: 'id,name,instagram_handle,instagram_url',
 };

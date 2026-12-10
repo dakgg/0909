@@ -62,10 +62,10 @@ export function mountFavoritesCalendar({ live = false, home = false } = {}) {
     all: () => true,
     'today-open': (deal) => deal.starts === today,
     'today-close': (deal) => deal.ends === today,
-    active: (deal) => !deal.soldOut && deal.starts && deal.ends && !startsLater(deal) && !hasEnded(deal),
+    active: (deal) => deal.starts && deal.ends && !startsLater(deal) && !hasEnded(deal),
     upcoming: startsLater,
   };
-  const statusLabels = { 'today-open': '오늘 오픈', 'today-close': '오늘 마감', upcoming: '오픈 예정', active: '진행 중', ended: '마감', unknown: '일정 미정', soldOut: '품절' };
+  const statusLabels = { 'today-open': '오늘 오픈', 'today-close': '오늘 마감', upcoming: '오픈 예정', active: '진행 중', ended: '마감', unknown: '일정 미정' };
   const number = new Intl.NumberFormat('ko-KR');
 
   const storageKey = live ? 'gonggumoah-favorites' : 'gonggumoah-calendar-preview-favorites';
@@ -118,8 +118,7 @@ export function mountFavoritesCalendar({ live = false, home = false } = {}) {
   }
 
   function setStatus(badge, deal) {
-    const state = deal.soldOut ? 'soldOut'
-      : hasEnded(deal) ? 'ended'
+    const state = hasEnded(deal) ? 'ended'
       : ['upcoming', 'today-open', 'today-close', 'active'].find((name) => matchesSchedule[name](deal)) ?? 'unknown';
     badge.className = 'pill';
     badge.dataset.state = state;

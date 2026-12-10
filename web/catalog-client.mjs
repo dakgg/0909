@@ -4,10 +4,12 @@ import { bytesToHex, hexToBytes } from '@noble/hashes/utils.js';
 import { parse } from 'csv-parse/browser/esm/sync';
 
 const columns = {
-  deals: 'id,product_id,seller_id,instagram_post_url,purchase_url,starts_at,ends_at,price_krw,sold_out,verified_at',
+  deals: 'id,product_id,seller_id,instagram_post_url,purchase_url,starts_at,ends_at,price_krw,verified_at',
   products: 'id,name,brand,category',
   sellers: 'id,name,instagram_handle,instagram_url',
 };
+// Older bundled, cached, or CDN snapshots can still contain this column.
+const legacyDealsColumns = columns.deals.replace(',verified_at', ',sold_out,verified_at');
 const names = Object.keys(columns);
 const hashPattern = /^[0-9a-f]{64}$/;
 const textEncoder = new TextEncoder();
@@ -44,7 +46,9 @@ async function decodeTable(name, entry, data, encryption) {
     bom: true,
     skip_empty_lines: true,
     columns(header) {
-      if (header.join(',') !== columns[name]) throw new Error(name + '의 CSV 열이 일치하지 않아요.');
+      const actual = header.join(',');
+      const isLegacyDeals = name === 'deals' && actual === legacyDealsColumns;
+      if (actual !== columns[name] && !isLegacyDeals) throw new Error(name + '의 CSV 열이 일치하지 않아요.');
       return header;
     },
   });
@@ -96,7 +100,6 @@ function joinDeals(tables) {
       seller: seller.name, account: seller.instagram_handle.replace(/^@/, ''),
       starts: start.date, startsTime: start.time, ends: end.date, endsTime: end.time,
       verified: verified.date, verifiedTime: verified.time, price,
-      soldOut: /^(true|1)$/i.test(row.sold_out),
       purchaseUrl: optionalUrl(row.purchase_url),
       instagramUrl: optionalUrl(row.instagram_post_url),
     };

@@ -102,7 +102,7 @@ CSV는 `data/deals.csv`, `data/products.csv`, `data/sellers.csv`에 보관하고
 
 | 탭 | 행의 단위 | 필드 |
 | --- | --- | --- |
-| `deals` | 셀러가 여는 공구 한 건 | `id`, `product_id`, `seller_id`, `instagram_post_url`, `purchase_url`, `starts_at`, `ends_at`, `price_krw`, `sold_out`, `verified_at` |
+| `deals` | 셀러가 여는 공구 한 건 | `id`, `product_id`, `seller_id`, `instagram_post_url`, `purchase_url`, `starts_at`, `ends_at`, `price_krw`, `verified_at` |
 | `products` | 상품 한 개 | `id`, `name`, `brand`, `category` |
 | `sellers` | 셀러 한 명 또는 판매처 한 곳 | `id`, `name`, `instagram_handle`, `instagram_url` |
 
@@ -111,7 +111,8 @@ CSV는 `data/deals.csv`, `data/products.csv`, `data/sellers.csv`에 보관하고
 ### 앱 버전과 공구 데이터 갱신
 
 - 홈 화면에 추가한 웹앱은 현재 사이트를 열기 때문에 시트 변경분을 SheetLoader로 가져와 정적 웹에 배포하면 다음 접속이나 새로고침 때 새 공구 내용을 표시한다. [Apple의 웹앱 설치 안내](https://support.apple.com/guide/iphone/open-as-web-app-iphea86e5236/ios)
-- iOS와 Android 앱은 실행 시 CDN의 `/data/version.txt`를 HTTPS로 확인하도록 설계한다. 공구 추가, 가격·마감일 변경, 품절 처리는 데이터 재배포로 반영한다. 앱 기능이나 실행 코드를 바꾸는 변경은 각 스토어에 새 앱 버전으로 제출한다. [App Review 지침 2.5.2](https://developer.apple.com/app-store/review/guidelines/#software-requirements)
+- iOS와 Android 앱은 실행 시 CDN의 `/data/version.txt`를 HTTPS로 확인하도록 설계한다. 공구 추가와 가격·마감일 변경은 데이터 재배포로 반영한다. 앱 기능이나 실행 코드를 바꾸는 변경은 각 스토어에 새 앱 버전으로 제출한다. [App Review 지침 2.5.2](https://developer.apple.com/app-store/review/guidelines/#software-requirements)
+- `sold_out` 열을 제거한 버전은 이전 형식의 데이터도 읽으며 공구 상태를 일정으로 판단한다. 이전 앱은 새 형식의 패키지를 받으면 마지막으로 읽은 데이터를 사용한다.
 - 이미 배포된 앱도 새 데이터를 읽을 수 있도록 테이블의 필드와 타입을 호환되게 유지한다. 찜이 이어지도록 공구의 고정 ID를 보존한다.
 
 ## 첫 버전 운영 기준
