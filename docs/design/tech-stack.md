@@ -106,7 +106,7 @@ CSV는 `data/deals.csv`, `data/products.csv`, `data/sellers.csv`에 보관하고
 | `products` | 상품 한 개 | `id`, `name`, `brand`, `category` |
 | `sellers` | 셀러 한 명 또는 판매처 한 곳 | `id`, `name`, `instagram_handle`, `instagram_url` |
 
-각 탭의 첫 행은 헤더이고 둘째 행은 SheetLoader 타입이다. 데이터는 3행부터 입력한다. 각 탭의 첫 열에 고정 ID를 둔다. `deals.product_id`는 `products.id`를, `deals.seller_id`는 `sellers.id`를 참조한다. 일정과 마지막 확인 시각은 한국 시간 기준 `yyyy-mm-dd hh:mm`으로 가져온다.
+각 탭의 첫 행은 헤더이고 둘째 행은 SheetLoader 타입이다. 데이터는 3행부터 입력한다. 각 탭의 `id`는 1부터 시작하는 고정 정수(`int`)다. 새 행에는 해당 탭에서 마지막으로 발급한 ID에 1을 더해 입력하고, 정렬이나 삭제 후에도 기존 ID를 바꾸거나 재사용하지 않는다. `deals.product_id`는 `products.id`를, `deals.seller_id`는 `sellers.id`를 참조한다. 셀러 한 곳이 상품 여러 개를 판매할 때는 공구를 상품별 행으로 등록하고 각 행에 같은 `seller_id`를 입력한다. 일정과 마지막 확인 시각은 한국 시간 기준 `yyyy-mm-dd hh:mm`으로 가져온다.
 
 ### 앱 버전과 공구 데이터 갱신
 

@@ -1,3 +1,20 @@
+// Keep saved favorites from the catalog before the sheet switched to integer IDs.
+const legacyDealIds = new Map([
+  ['d-20261208-wingpla-7942qwer', '1'],
+  ['d-20261210-ninja-crispi-bodere81', '2'],
+  ['d-20261208-obogi-cover-labubear', '3'],
+  ['d-20261208-stayfree-monitor-labubear', '4'],
+  ['d-20261208-learning-resources-labubear', '5'],
+  ['d-20261208-bebenouvo-liner-sancong', '6'],
+  ['d-20261207-lebere-spin360-sancong', '7'],
+  ['d-20261209-obokran-oni', '8'],
+  ['d-20261208-pureung-fishcake-oni', '9'],
+  ['d-20261211-lamaze-labubear', '10'],
+  ['d-20261214-wingpla-wconcept-hayan', '11'],
+]);
+
+const currentDealId = (id) => legacyDealIds.get(id) ?? id;
+
 export function mountFavoritesCalendar({ live = false, home = false } = {}) {
   const byId = (id) => document.getElementById(id);
   const analytics = window.gonggumoahAnalytics;
@@ -58,7 +75,7 @@ export function mountFavoritesCalendar({ live = false, home = false } = {}) {
       const saved = localStorage.getItem(storageKey);
       if (saved === null) return new Set(live ? [] : ['sample-01', 'sample-02', 'sample-03']);
       const ids = JSON.parse(saved);
-      if (Array.isArray(ids)) return new Set(ids.filter((id) => typeof id === 'string'));
+      if (Array.isArray(ids)) return new Set(ids.filter((id) => typeof id === 'string').map(currentDealId));
     } catch {
       canPersist = false;
     }
@@ -478,7 +495,7 @@ export function mountFavoritesCalendar({ live = false, home = false } = {}) {
     showView('list');
   }
   return (loaded) => {
-    deals = loaded;
+    deals = loaded.map((deal) => ({ ...deal, id: currentDealId(deal.id) }));
     const category = byId('category');
     const lastCategory = category.value;
     const choices = [...new Set(deals.map((deal) => deal.category).filter(Boolean))]
