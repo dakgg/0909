@@ -57,7 +57,9 @@
 
 ### Android 업로드와 Google Play 심사
 
-- [x] Capacitor Android 프로젝트를 API 37로 빌드하고, 디버그 APK와 서명 전 Release AAB를 생성했다. Release AAB에 웹 화면과 공구 데이터가 포함되고 네이티브 `.so` 파일이 없는 것을 확인했다. [Android 빌드 절차](../tech-stack.md#android-빌드)
+- [x] Capacitor Android 프로젝트를 API 37로 로컬 및 CI에서 빌드하고, 디버그 APK와 서명 전 Release AAB를 생성했다. Release AAB에 웹 화면과 공구 데이터가 포함되고 네이티브 `.so` 파일이 없는 것을 확인했다. [Android 빌드 절차](../tech-stack.md#android-빌드) · [CI 빌드 결과](https://github.com/dakgg/0909/actions/runs/48482914869)
+- [x] Google Play 등록 원고와 그래픽을 작성하고 Android 15 에뮬레이터에서 휴대전화 스크린샷 4장을 촬영했다. [Google Play 등록 자료](google-play/listing-ko.md#등록-이미지)
+- [x] Android 15 에뮬레이터에서 시스템 뒤로 가기로 공구 상세를 닫고, 문의에서 처리방침과 서비스 메뉴를 차례로 거쳐 홈으로 돌아가는 것을 확인했다.
 - [ ] Play Console 계정 유형, 개발자 신원·연락처 확인, 테스트 및 프로덕션 권한 상태를 확인한다. 2023년 11월 13일 이후 개설한 개인 계정은 첫 프로덕션 접근 신청 전에 비공개 테스트에 테스터 12명 이상이 연속 14일간 참여 상태를 유지해야 한다. 해당하면 Play Console 앱에서 Android 실기기 확인을 마치고 한국 개발자 연락처도 확인한다. [개발자 계정 정보](https://support.google.com/googleplay/android-developer/answer/13628312) · [신규 개인 계정 테스트 요건](https://support.google.com/googleplay/android-developer/answer/14151465) · [실기기 확인](https://support.google.com/googleplay/android-developer/answer/14316361) · [한국 개발자 정보](https://support.google.com/googleplay/android-developer/answer/6223646)
 - [ ] 앱 ID `com.dakgg.gonggumoah`와 버전 코드를 확정하고, Android 16 API 36 이상을 타깃으로 하는 Release AAB를 업로드 키로 서명한다. Play App Signing을 설정하고 키와 비밀번호는 저장소 밖에 보관한다. 번들과 생성 APK의 64비트 16KB 페이지 호환을 확인한다. 네이티브 라이브러리가 포함되면 정렬을 검증한다. [타깃 API 요건](https://support.google.com/googleplay/android-developer/answer/11926878) · [Play App Signing](https://support.google.com/googleplay/android-developer/answer/9842756) · [16KB 호환성](https://developer.android.com/guide/practices/page-sizes)
 - [ ] 서명한 AAB를 내부 테스트 트랙에 업로드한다. Play에서 설치한 후보 빌드로 공통 흐름과 사전 출시 보고서를 확인하고, 계정에 해당하면 비공개 테스트와 프로덕션 액세스 승인을 마친다. [Google Play 테스트 트랙](https://support.google.com/googleplay/android-developer/answer/9845334)

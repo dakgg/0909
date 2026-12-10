@@ -454,6 +454,13 @@ export function mountFavoritesCalendar({ live = false, home = false } = {}) {
     event.preventDefault();
     backFromInfo();
   });
+  document.addEventListener('gonggumoah:android-back', (event) => {
+    const dialog = document.querySelector('#info[open], #detail[open], #service-menu[open]');
+    if (!dialog) return;
+    event.preventDefault();
+    if (byId('info').open) backFromInfo();
+    else dialog.close();
+  });
   // The site consent UI supplies an updated true/false choice through this event.
   window.addEventListener('gonggumoah:analytics-consent', ({ detail }) => {
     if (analytics?.setConsent(detail) && calendarVisible()) analytics.track('favorites_calendar_view');
