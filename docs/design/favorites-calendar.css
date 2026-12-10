@@ -9,6 +9,11 @@
   --soft: #f1f5f0;
   --line: #dce6dc;
   --inset: clamp(14px, 4.6vw, 20px);
+  --app-width: 430px;
+  --tab-height: 58px;
+  --top-inset: env(safe-area-inset-top, 0px);
+  --tab-inset: env(safe-area-inset-bottom, 0px);
+  --tab-space: calc(var(--tab-height) + var(--tab-inset) + 1px);
 }
 * { box-sizing: border-box; }
 body, h1, h2, p { margin: 0; }
@@ -17,7 +22,7 @@ button { cursor: pointer; }
 button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible { outline: 2px solid var(--green); outline-offset: 2px; }
 button[aria-pressed="true"] { font-weight: 700; }
 [hidden] { display: none !important; }
-.app { max-width: 430px; min-height: 100vh; min-height: 100svh; margin: auto; background: var(--surface); display: flex; flex-direction: column; }
+.app { max-width: var(--app-width); min-height: 100vh; min-height: 100dvh; margin: auto; padding-block: var(--top-inset) var(--tab-space); background: var(--surface); display: flex; flex-direction: column; }
 header, main { padding-inline: var(--inset); }
 header { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding-block: 10px 8px; }
 .brand { display: flex; align-items: center; gap: 8px; font-size: 22px; }
@@ -43,7 +48,7 @@ h2 { font-size: 19px; letter-spacing: -.025em; }
 .filters .pill[aria-pressed="true"] { background: var(--green); color: #fff; }
 .category { display: block; max-width: 100%; min-height: 34px; margin-bottom: 11px; border: 1px solid var(--line); border-radius: 8px; padding-inline: 8px; background: var(--surface); font-size: 13px; }
 .switch { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; margin: 17px 0; padding: 3px; border-radius: 11px; background: #edf2ed; }
-.switch button, nav button { min-height: 44px; border: 0; background: transparent; color: var(--muted); }
+.switch button, .tab-bar button { min-height: 44px; border: 0; background: transparent; color: var(--muted); }
 .switch button[aria-pressed="true"] { background: var(--surface); color: var(--green); border-radius: 9px; box-shadow: 0 1px 3px #172d251a; }
 .calendar { border: 1px solid var(--line); padding: 9px; border-radius: 15px; }
 .month { display: flex; align-items: center; justify-content: space-between; gap: 4px; margin-bottom: 5px; }
@@ -93,16 +98,32 @@ h2 { font-size: 19px; letter-spacing: -.025em; }
 .cards .banner { margin: 2px 0; min-height: 92px; }
 .banner div { display: grid; gap: 4px; }
 .banner span { font-size: 12px; }
-nav { position: sticky; bottom: 0; display: grid; grid-template-columns: 1fr 1fr; border-top: 1px solid #e3e9e3; background: var(--surface); padding: 2px 0 max(2px, env(safe-area-inset-bottom)); }
-nav button { display: grid; min-height: 58px; place-content: center; justify-items: center; gap: 3px; font-size: 12px; }
-nav button[aria-current="page"] { color: var(--green); font-weight: 700; }
+.tab-bar {
+  position: fixed;
+  inset: auto 0 0;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  max-width: var(--app-width);
+  margin-inline: auto;
+  border-top: 1px solid #e3e9e3;
+  padding-bottom: var(--tab-inset);
+  background: var(--surface);
+}
+.tab-bar button {
+  display: grid;
+  min-height: var(--tab-height);
+  place-content: center;
+  justify-items: center;
+  gap: 3px;
+  font-size: 12px;
+}
+.tab-bar button[aria-current="page"] { color: var(--green); font-weight: 700; }
 #favorites-tab[aria-current="page"] .icon { fill: currentColor; }
-.calendar-screen nav button { min-height: 44px; display: block; font-size: 16px; }
-.calendar-screen nav .icon { display: none; }
 dialog { color: inherit; background: var(--surface); border: 0; padding: 0; }
 dialog::backdrop { background: #61786b48; }
 .screen-dialog { position: fixed; inset: 0; margin: auto; max-width: 430px; max-height: none; width: 100%; height: 100%; }
-.dialog-bar { display: grid; grid-template-columns: 44px 1fr 44px; align-items: center; text-align: center; padding: 4px var(--inset) 8px; }
+.dialog-bar { display: grid; grid-template-columns: 44px 1fr 44px; align-items: center; text-align: center; padding: calc(4px + var(--top-inset)) var(--inset) 8px; }
 .dialog-bar strong { grid-column: 2; grid-row: 1; }
 .dialog-back, .dialog-bar .heart { display: grid; place-items: center; min-width: 44px; min-height: 44px; padding: 0; border: 0; background: transparent; }
 .dialog-back { grid-column: 1; grid-row: 1; }

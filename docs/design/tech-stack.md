@@ -1,39 +1,54 @@
-# 인스타그램 공구 모아보기 기술 스택
+# 공구모아 개발 스택
 
-## 채택 기술
+## 개발·배포 순서
 
-| 영역 | 기술 | 적용 방식 |
+| 단계 | 범위 | 데이터 갱신 |
 | --- | --- | --- |
-| 웹 | Next.js App Router 정적 내보내기, React, JavaScript, CSS | 기존 모바일 화면을 Next.js에서 정적 HTML로 제공한다. 검색, 필터, 찜과 일정 상태는 브라우저에서 처리한다. |
-| 개발·빌드 | Node.js 24 LTS, npm | 로컬과 CI에서 같은 Node.js 버전을 사용하고 `package-lock.json`과 `npm ci`로 의존성을 고정한다. |
-| 공구 원본 | Google Sheets, SheetLoader | 운영자가 공구 전용 시트를 수정한다. `SheetLoader/`에 `word`와 같은 .NET 9 도구를 Git 서브모듈로 고정해 탭별 CSV를 가져온다. |
-| 웹 데이터 패키징 | Node.js, SheetEncryptor | `package-web-data` 명령으로 운영 CSV 세 개를 암호화해 웹 정적 자산 폴더 `public/data/`에 넣는다. `version.txt`에 데이터 버전과 파일별 SHA-256을 기록한다. |
-| 찜 | `localStorage` | 고정 공구 ID 배열만 저장한다. 목록과 상세에서 로그인 없이 찜을 추가하고 해제한다. |
-| 홈 화면 설치 | Web App Manifest, 앱 아이콘, HTTPS | 모바일 홈 화면에서 앱을 열 수 있게 한다. 매니페스트와 `apple-touch-icon`에 [앱 아이콘 설계](ui-flow.md#앱-아이콘)의 PNG를 사용한다. |
-| 웹 배너 광고 | Google AdSense 수동 디스플레이 광고 제안 | 홈과 찜에 페이지별 반응형 광고 단위를 한 곳씩 배치한다. |
-| 재방문 분석 | Google Analytics 4 | 웹앱에는 Google 태그로 방문 데이터를 수집한다. 향후 네이티브 앱의 Firebase Analytics 데이터는 iOS 스트림으로 구분한다. |
-| 빌드·배포 | 로컬 `npm run build`, 이후 GitHub Actions 검토 | 저장소의 CSV로 웹 데이터 패키지를 만들고 Next.js 정적 결과물을 `out/`에 생성한다. |
-| 호스팅 | 로컬 정적 서버, 이후 CDN | 첫 빌드는 로컬 서버에서 검증한다. 공개 배포 시 웹과 데이터 파일을 CDN에 올리고 버전 파일 주소를 빌드에 설정한다. |
-| 서비스 확장 | Supabase Auth, PostgreSQL 검토 | 이용 반응을 확인한 뒤 로그인과 계정별 찜 저장이 필요해지면 도입한다. |
+| 1. 로컬 검증 | Next.js를 정적으로 내보내고 맥에서 제공한다. 같은 Wi-Fi에서 아이폰 브라우저로 확인한다. | Git에 있는 운영 CSV로 빌드하고, 포함된 데이터를 브라우저에서 복호화해 표시한다. |
+| 2. 공개 정적 웹 | 웹 빌드를 정적 호스팅에 올리고, CDN에 운영 데이터 패키지를 게시한다. | 접속·새로고침 시 버전 파일을 확인하고 해시가 달라진 파일만 내려받는다. |
+| 3. 계정 기능 | 이용 반응을 확인한 뒤 Supabase 도입을 결정한다. 첫 적용 범위는 로그인과 계정별 찜 저장이다. | 브라우저 찜의 공구 ID를 계정 데이터와 연결한다. 공개 공구는 기존 시트·CDN 경로로 갱신할 수 있다. |
 
-[Next.js 정적 내보내기](https://nextjs.org/docs/app/guides/static-exports) · [Supabase의 Next.js 연동](https://supabase.com/docs/guides/getting-started/quickstarts/nextjs) · [Web Storage](https://developer.mozilla.org/en-US/docs/Web/API/Web_Storage_API) · [PWA 설치](https://developer.mozilla.org/en-US/docs/Web/Progressive_web_apps/Guides/Making_PWAs_installable)
+## 현재 채택 기술
 
-## 동기화와 배포
+| 영역 | 기술 | 역할 |
+| --- | --- | --- |
+| 웹 | Next.js 16 App Router, React 19, JavaScript, CSS | 정적 홈페이지와 화면 로직을 제공한다. 홈·찜은 하단 탭으로 이동하고, 검색·필터·상세·캘린더는 브라우저에서 동작한다. |
+| 개발·빌드 | Node.js 24 LTS, npm, .NET 9 | `npm ci`로 설치하고 `npm run build`로 웹을 빌드한다. .NET 9 호환 SDK와 런타임에서 시트 동기화·데이터 패키징 도구를 실행한다. |
+| 공구 원본 | Google Sheets, SheetLoader, Git | 운영 스프레드시트 하나의 `deals`, `products`, `sellers` 탭을 `data/`의 CSV 세 개로 읽는다. 소스 CSV 변경은 Git으로 추적한다. |
+| 데이터 패키징 | SheetEncryptor, SHA-256 | CSV를 `.dat`로 암호화하고 패키지와 파일별 해시를 `version.txt`에 기록한다. |
+| 브라우저 데이터 | `@noble/ciphers`, `@noble/hashes`, `csv-parse` | 패키지의 AES 복호화와 파일 해시 검증을 수행하고, CSV를 읽어 고정 ID로 상품과 셀러를 연결한다. 데이터 로더와 화면 코드는 분리한다. |
+| 브라우저 저장 | `localStorage` | 찜한 공구 ID와 마지막으로 검증된 CDN 패키지를 서로 다른 키로 저장한다. |
+| 로컬 호스팅 | Python 3 정적 HTTP 서버 | Next.js가 내보낸 `out/`을 제공한다. |
 
-1. `env/sheet.json`에 공구모아 운영 스프레드시트 한 개를 지정한다. `./scripts/sync-sheets.sh`를 실행하면 SheetLoader가 읽기 전용 OAuth 인증으로 운영 스프레드시트의 데이터를 읽고 `data/`의 탭별 CSV를 갱신한다.
-2. `npm run build`가 저장소의 `deals.csv`, `products.csv`, `sellers.csv`를 암호화하고, 파일과 버전 정보를 Next.js 페이지에 함께 넣는다. 앱은 빌드에 포함된 데이터를 먼저 복호화해 표시한다.
-3. CDN이 설정된 경우 앱은 `version.txt`를 받고 파일별 해시를 비교한다. 해시가 같은 파일은 빌드나 브라우저 캐시에서 재사용하고, 달라진 파일만 다운로드한다. 새 데이터의 해시와 참조 관계를 확인한 뒤 목록, 검색, 상세를 함께 갱신한다. 갱신에 실패하면 현재 표시 중인 데이터를 유지한다.
-4. 오늘 오픈·마감과 진행 상태는 한국 시간(`Asia/Seoul`) 기준으로 계산한다. Supabase 도입 시 현재 화면을 유지하면서 데이터 접근 코드와 계정별 찜 저장을 연결한다. 서버에서 세션을 다루는 기능을 선택하면 Next.js 서버 배포를 검토한다.
+[Next.js 정적 내보내기](https://nextjs.org/docs/app/guides/static-exports) · [Supabase의 Next.js 연동](https://supabase.com/docs/guides/getting-started/quickstarts/nextjs)
 
-### 로컬 웹 빌드
+## 로컬 웹 빌드
 
 ```sh
+git submodule update --init
 npm ci
 npm run build
 python3 -m http.server 8001 --directory out
 ```
 
-로컬 빌드는 `http://localhost:8001/`에서 확인한다. 공개 CDN을 연결할 때는 빌드 환경의 `GONGGUMOAH_CDN_VERSION_URL`에 최신 `version.txt` 주소를 지정한다. CDN에서는 매니페스트가 참조하는 버전 폴더와 파일을 먼저 게시한다. 웹과 CDN의 출처가 다르면 CDN에서 웹 출처의 요청을 허용한다.
+맥에서는 `http://localhost:8001/`에서 확인한다. 휴대폰은 같은 Wi-Fi에 연결한 뒤 맥의 Wi-Fi IP와 포트 `8001`로 접속한다. `npm run dev`는 화면 작업에 사용하고, 배포 전 검증은 `out/`에서 한다.
+
+빌드 명령은 Git에 있는 CSV를 암호화하고, 파일과 버전 정보를 Next.js 페이지에 함께 넣는다. 브라우저는 빌드 데이터를 먼저 표시한다. 오늘 오픈·마감과 진행 상태는 접속 시 한국 시간(`Asia/Seoul`)으로 계산한다.
+
+## CDN 데이터 갱신
+
+1. 웹 빌드 환경의 `GONGGUMOAH_CDN_VERSION_URL`에 공개 `version.txt` 주소를 지정한다. 로컬 검증 단계에서는 이 값을 비워 둔다.
+2. CDN에 `<패키지 해시>/` 폴더와 파일을 먼저 올리고, 최신 `version.txt`를 마지막에 게시한다. 웹과 CDN 출처가 다르면 CDN에서 웹 출처의 읽기 요청을 허용한다.
+3. 웹앱은 `version.txt`를 읽고 빌드 데이터 및 브라우저 캐시의 파일별 해시를 비교한다. 해시가 달라진 `.dat`만 내려받아 SHA-256을 확인한다.
+4. 모든 테이블의 복호화와 참조 검증이 끝나면 홈·찜·상세를 함께 갱신한다. 갱신에 실패하면 이전 데이터를 계속 표시한다.
+
+## Supabase 도입 기준
+
+계정별 찜 동기화가 필요해지면 Supabase Auth와 PostgreSQL을 도입한다. 찜 레코드는 사용자 ID와 기존 공구 ID를 연결하고, 행 수준 보안(RLS)에서 로그인한 사용자의 찜만 읽고 수정할 수 있게 한다. 기존 브라우저 찜의 계정 이전 방식은 도입 시 정한다.
+
+서버에서 로그인 세션을 처리하는 기능을 쓰게 되면 Next.js의 정적 내보내기 설정과 호스팅 방식을 조정한다. 공개 공구 데이터의 ID와 스키마는 그대로 사용한다. [Supabase 행 수준 보안](https://supabase.com/docs/guides/database/postgres/row-level-security)
+
+## 시트 동기화와 패키징
 
 ### 로컬 시트 동기화
 
