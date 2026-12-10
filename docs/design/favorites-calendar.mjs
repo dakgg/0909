@@ -283,15 +283,6 @@ export function mountFavoritesCalendar({ live = false, home = false } = {}) {
     const matching = saved.filter((deal) => eventLabels(deal, selected).length);
     const rows = matching.map((deal) => row(deal, 'date', eventLabels(deal, selected)));
     byId('day-deals').replaceChildren(...(rows.length ? rows : [empty('이날 열리거나 마감되는 찜 공구가 없어요.')]));
-    updateBanner();
-  }
-
-  function updateBanner() {
-    const visibleResults = byId('list').hidden ? byId('day-deals') : byId('list');
-    const banner = byId('favorites-banner');
-    banner.hidden = !visibleResults.querySelector('article');
-    if (byId('list').hidden) byId('favorites').append(banner);
-    else byId('list').append(banner);
   }
 
   function resetFilters() {
@@ -327,12 +318,6 @@ export function mountFavoritesCalendar({ live = false, home = false } = {}) {
       && `${deal.name} ${deal.brand ?? ''} ${deal.seller} ${deal.account}`.toLocaleLowerCase('ko').includes(query));
     byId('home-results').textContent = query || category || filter !== 'all' ? '검색 결과' : '전체 공구';
     const rows = matching.map((deal) => row(deal, 'all'));
-    if (rows.length >= 2) {
-      const banner = byId('favorites-banner').cloneNode(true);
-      banner.removeAttribute('id');
-      banner.hidden = false;
-      rows.splice(2, 0, banner);
-    }
     byId('all-deals').replaceChildren(...(rows.length ? rows : [emptyWithAction('조건에 맞는 공구가 없어요.', '필터 초기화', resetFilters)]));
   }
 
@@ -340,9 +325,8 @@ export function mountFavoritesCalendar({ live = false, home = false } = {}) {
     const saved = favoriteDeals();
     byId('favorite-count').textContent = canPersist ? `이 브라우저에서 찜한 공구 ${saved.length}개` : `찜한 공구 ${saved.length}개 · 이 브라우저에 저장할 수 없어요`;
     renderHome();
-    const banner = byId('favorites-banner');
     const rows = saved.length ? saved.map((deal) => row(deal, 'list')) : [emptyWithAction('찜한 공구가 없어요.', '공구 둘러보기', () => showSection('home'))];
-    byId('list').replaceChildren(...rows, banner);
+    byId('list').replaceChildren(...rows);
     renderCalendar(saved);
   }
 
@@ -404,7 +388,6 @@ export function mountFavoritesCalendar({ live = false, home = false } = {}) {
     byId('calendar-button').setAttribute('aria-pressed', String(calendar));
     byId('list-button').setAttribute('aria-pressed', String(!calendar));
     syncHeader();
-    updateBanner();
     if (!wasVisible && calendarVisible()) analytics?.track('favorites_calendar_view');
   }
 
