@@ -151,6 +151,26 @@ GONGGUMOAH_ADMOB_TEST=1 npm run android:build
 
 운영 ID를 발급받으면 iOS의 `ios/App/App/Info.plist`에 있는 `GADApplicationIdentifier`, Android의 `android/app/src/main/res/values/strings.xml`에 있는 `admob_app_id`에 각각 적용한다. 앱 ID와 별도로 발급한 배너 광고 단위 ID는 플랫폼별로 연결하고, UMP 및 출시 체크리스트를 확인한 뒤 운영 빌드에서 활성화한다. [출시 체크리스트](release/launch-checklist.md#ga4광고-활성화-전-확인)
 
+## Firebase Crashlytics
+
+iOS와 Android의 네이티브 앱 비정상 종료를 Firebase Crashlytics로 수집한다. Android 11 이상에서는 SDK가 지원하는 ANR도 수집한다.
+
+Firebase 콘솔에서 Bundle ID와 Android 패키지 이름이 각각 `com.dakgg.gonggumoah`인 앱을 등록한다. 내려받은 파일은 Git에 추가하지 않고 각 빌드 환경에 둔다. 설정 파일이 없는 기본 빌드는 진단을 전송하지 않는다. [iOS 설정](https://firebase.google.com/docs/crashlytics/ios/get-started) · [Android 설정](https://firebase.google.com/docs/crashlytics/android/get-started)
+
+| 대상 | 설정 파일 | 배포 빌드 확인 |
+| --- | --- | --- |
+| iOS | `ios/App/App/GoogleService-Info.plist` | Xcode Release 아카이브의 dSYM을 같은 Firebase 앱에 업로드한다. |
+| Android | `android/app/google-services.json` | Release 빌드 후 Crashlytics Gradle 플러그인의 R8 매핑 업로드 결과를 확인한다. |
+
+iOS dSYM은 Firebase 콘솔의 Crashlytics dSYM 탭에서 올리거나, 아래 명령으로 업로드한다. Xcode에서 사용한 Derived Data 경로와 배포한 아카이브 경로를 지정한다. [iOS dSYM 업로드](https://firebase.google.com/docs/crashlytics/ios/get-deobfuscated-reports) · [Android R8 매핑](https://firebase.google.com/docs/crashlytics/android/get-deobfuscated-reports)
+
+```sh
+"$DERIVED_DATA/SourcePackages/checkouts/firebase-ios-sdk/Crashlytics/upload-symbols" \
+  -gsp ios/App/App/GoogleService-Info.plist -p ios "$APP_ARCHIVE/dSYMs"
+```
+
+운영과 분리된 Firebase 테스트 앱에서 디버거를 분리한 상태로 임시 테스트 충돌을 일으킨다. 앱을 다시 실행한 뒤 해당 버전의 보고서와 읽을 수 있는 스택이 콘솔에 표시되는지 확인한다. [iOS 테스트 충돌](https://firebase.google.com/docs/crashlytics/ios/test-implementation) · [Android 테스트 충돌](https://firebase.google.com/docs/crashlytics/android/test-implementation)
+
 ## GA4 잔존율 측정
 
 - 운영 웹앱을 GA4 웹 데이터 스트림에 등록하고 측정 ID를 Next.js 공통 레이아웃에서 제공한다. 속성 시간대는 `Asia/Seoul`로 설정한다. 스토어 앱 출시 시 Firebase Analytics를 연결하고 웹, iOS, Android의 각 데이터 스트림을 기준으로 본다. [GA4 웹 태그 설정](https://support.google.com/analytics/answer/14183469?hl=ko) · [Firebase Analytics 시작하기](https://firebase.google.com/docs/analytics/get-started?hl=ko)

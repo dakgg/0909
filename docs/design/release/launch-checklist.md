@@ -33,6 +33,11 @@
 
 - [ ] 출시 빌드에서 최초 방문, 동의하지 않음, 동의, 철회 및 새로고침을 각각 시험해 스크립트 로드, 쿠키, 전송 요청과 문서가 일치하는지 확인한다. [Google 태그 동의 설정](https://developers.google.com/tag-platform/security/guides/consent) · [GA4 데이터 보호](https://support.google.com/analytics/answer/6004245) · [GA4 보유 기간](https://support.google.com/analytics/answer/7667196) · [AdSense 개인정보 공개 요건](https://support.google.com/publisherpolicies/answer/10437794)
 
+## Crashlytics 활성화 전 확인
+
+- [ ] 플랫폼별 실제 설정을 넣은 빌드에서 테스트 충돌을 일으킨다. 앱을 다시 실행한 뒤 Firebase 콘솔에서 해당 빌드의 예외와 iOS dSYM·Android R8 매핑이 적용된 스택을 확인한다. [설정 및 검증](../tech-stack.md#firebase-crashlytics)
+- [ ] Crashlytics 및 함께 포함되는 Firebase SDK가 처리하는 오류 로그, 기기·앱 상태, 설치 식별자와 보존 기간을 실제 빌드 기준으로 확인한다. 적용되는 공개 처리방침, App Store 개인정보 답변, Google Play 데이터 보안 양식에 반영한다. [Apple 플랫폼 데이터 수집](https://firebase.google.com/docs/ios/app-store-data-collection) · [Google Play 데이터 공개](https://firebase.google.com/docs/android/play-data-disclosure#crashlytics) · [Firebase 개인정보 보호](https://firebase.google.com/support/privacy/)
+
 ## 스토어 제출 준비
 
 2026년 12월 10일 기준 제출 절차다. 두 스토어에는 계정 없이 공구를 검색하고, 찜한 공구를 캘린더에서 다시 확인하고, 외부 판매처에서 실물 상품을 구매하는 첫 버전을 제출한다. [iPhone 등록 자료](app-store/listing-ko.md) · [Google Play 등록 자료](google-play/listing-ko.md)
