@@ -3,6 +3,6 @@
     <string name="admob_app_id" translatable="false">ca-app-pub-3940256099942544~3347511713</string>
     <string name="app_name">공구모아</string>
     <string name="title_activity_main">공구모아</string>
-    <string name="package_name">com.dakgg.gonggumoah</string>
-    <string name="custom_url_scheme">com.dakgg.gonggumoah</string>
+    <string name="package_name">com.igjg.gonggumoah</string>
+    <string name="custom_url_scheme">com.igjg.gonggumoah</string>
 </resources>

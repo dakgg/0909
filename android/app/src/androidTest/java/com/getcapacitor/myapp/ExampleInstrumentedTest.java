@@ -21,6 +21,6 @@ public class ExampleInstrumentedTest {
         // Context of the app under test.
         Context appContext = InstrumentationRegistry.getInstrumentation().getTargetContext();
 
-        assertEquals("com.dakgg.gonggumoah", appContext.getPackageName());
+        assertEquals("com.igjg.gonggumoah", appContext.getPackageName());
     }
 }

@@ -1,4 +1,4 @@
-package com.dakgg.gonggumoah;
+package com.igjg.gonggumoah;
 
 import android.os.Bundle;
 import androidx.activity.EdgeToEdge;

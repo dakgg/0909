@@ -46,7 +46,7 @@ npm run ios:build
 
 `ios:build`는 공구 데이터 패키징, Next.js 정적 빌드, Capacitor iOS 동기화, 서명 없는 iPhone 시뮬레이터용 Xcode 빌드를 순서대로 실행한다. 결과는 `.build/ios/Build/Products/Debug-iphonesimulator/App.app`이다. `npm run ios:sync`로 네이티브 프로젝트를 갱신한 뒤 `npm run ios:open`으로 Xcode에서 열 수 있다. 로컬 빌드는 작업 폴더의 CSV를 사용하고 GitHub Actions의 `iPhone simulator build`는 체크아웃한 커밋의 CSV를 사용한다.
 
-프로젝트 타깃은 iPhone으로 설정한다. 기본 Bundle ID는 `com.dakgg.gonggumoah`이며 개발자 팀에 등록할 때 확정한다. TestFlight와 App Store 제출은 Apple Developer 팀 등록 후 Xcode에서 서명할 팀을 선택하고 기기용 아카이브를 만들어 진행한다. [스토어 등록 자료](release/app-store/listing-ko.md) · [Capacitor 환경 설정](https://capacitorjs.com/docs/getting-started/environment-setup)
+프로젝트 타깃은 iPhone으로 설정한다. 기본 Bundle ID는 `com.igjg.gonggumoah`이며 개발자 팀에 등록할 때 확정한다. TestFlight와 App Store 제출은 Apple Developer 팀 등록 후 Xcode에서 서명할 팀을 선택하고 기기용 아카이브를 만들어 진행한다. [스토어 등록 자료](release/app-store/listing-ko.md) · [Capacitor 환경 설정](https://capacitorjs.com/docs/getting-started/environment-setup)
 
 ### Android 빌드
 
@@ -60,7 +60,7 @@ npm run android:build
 
 `android:build`는 공구 데이터 패키징, Next.js 정적 빌드, Capacitor Android 동기화와 Gradle 디버그 빌드를 실행한다. 결과는 `android/app/build/outputs/apk/debug/app-debug.apk`이다. GitHub Actions의 `Android build`는 디버그 APK와 서명 전 Release AAB를 생성한다. `npm run android:sync` 후 `npm run android:open`으로 Android Studio에서 열 수 있다.
 
-애플리케이션 ID는 `com.dakgg.gonggumoah`이며 최소 지원 버전은 Android 8.0(API 26)이다. Google Play 제출용 AAB는 Android Studio의 **Generate Signed Bundle / APK**에서 업로드 키로 서명해 생성한다. [Capacitor 환경 설정](https://capacitorjs.com/docs/getting-started/environment-setup)
+애플리케이션 ID는 `com.igjg.gonggumoah`이며 최소 지원 버전은 Android 8.0(API 26)이다. Google Play 제출용 AAB는 Android Studio의 **Generate Signed Bundle / APK**에서 업로드 키로 서명해 생성한다. [Capacitor 환경 설정](https://capacitorjs.com/docs/getting-started/environment-setup)
 
 ## 로컬 웹 빌드
 
@@ -155,7 +155,7 @@ GONGGUMOAH_ADMOB_TEST=1 npm run android:build
 
 iOS와 Android의 네이티브 앱 비정상 종료를 Firebase Crashlytics로 수집한다. Android 11 이상에서는 SDK가 지원하는 ANR도 수집한다.
 
-Firebase 콘솔에서 Bundle ID와 Android 패키지 이름이 각각 `com.dakgg.gonggumoah`인 앱을 등록한다. 내려받은 파일은 Git에 추가하지 않고 각 빌드 환경에 둔다. 설정 파일이 없는 기본 빌드는 진단을 전송하지 않는다. [iOS 설정](https://firebase.google.com/docs/crashlytics/ios/get-started) · [Android 설정](https://firebase.google.com/docs/crashlytics/android/get-started)
+Firebase 콘솔에서 Bundle ID와 Android 패키지 이름이 각각 `com.igjg.gonggumoah`인 앱을 등록한다. 내려받은 파일은 Git에 추가하지 않고 각 빌드 환경에 둔다. 설정 파일이 없는 기본 빌드는 진단을 전송하지 않는다. [iOS 설정](https://firebase.google.com/docs/crashlytics/ios/get-started) · [Android 설정](https://firebase.google.com/docs/crashlytics/android/get-started)
 
 | 대상 | 설정 파일 | 배포 빌드 확인 |
 | --- | --- | --- |

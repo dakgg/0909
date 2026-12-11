@@ -10,7 +10,7 @@
 | 키워드 | 공동구매,일정검색,오픈일정,마감일정,찜캘린더,생활용품 |
 | 버전 | 1.0 |
 | 빌드 번호 | 1 |
-| Bundle ID | `com.dakgg.gonggumoah` |
+| Bundle ID | `com.igjg.gonggumoah` |
 
 ## 설명
 
