@@ -91,9 +91,10 @@ iPhone과 Android의 기본 빌드는 배너 자리 없이 화면 하단에 탭�
 
 ## 서비스 정보와 개인정보 안내
 
-![홈 오른쪽 상단 햄버거 버튼, 메뉴의 서비스 정보 항목, 개인정보 처리방침과 문의 링크](service-menu-preview.png)
+![오른쪽에서 열린 햄버거 메뉴와 같은 패널에서 표시되는 서비스 정보](service-menu-preview.png)
 
-- 홈, 검색, 찜 목록의 오른쪽 상단 햄버거 버튼을 누르면 `메뉴`가 열린다. `서비스 정보`를 선택하면 `개인정보 처리방침`과 `문의`를 열 수 있다. 서비스 정보에서 뒤로 가면 메뉴로 돌아오고, 메뉴를 닫으면 처음 눌렀던 버튼으로 포커스가 돌아간다. 공개 상세에서 직접 들어온 사용자도 화면 아래 링크로 두 페이지에 접근할 수 있다.
+- 홈, 검색, 찜 목록의 오른쪽 상단 햄버거 버튼을 누르면 화면 오른쪽에서 메뉴 패널이 밀려 나온다. 기기의 동작 줄이기 설정을 사용하면 패널이 같은 위치에 즉시 표시된다.
+- `서비스 정보`를 선택하면 같은 패널에 `개인정보 처리방침`과 `문의`가 나타난다. 서비스 정보에서 뒤로 가면 메뉴로 돌아오고, 메뉴를 닫으면 처음 눌렀던 버튼으로 포커스가 돌아간다. 공개 상세에서 직접 들어온 사용자도 화면 아래 링크로 두 페이지에 접근할 수 있다.
 - 처리방침에는 찜 목록을 브라우저에만 저장한다는 점과 하트 해제 또는 사이트 데이터 삭제로 지울 수 있다는 점을 안내한다. 공개 전에 호스팅·CDN의 접속 로그, 문의 이메일, 도입한 외부 도구에서 처리하는 데이터와 보유 기간을 확인해 방침에 반영한다. 국내에서 개인정보를 처리하는 경우 적용되는 작성·공개 요건도 확인한다. [개인정보 보호법 제30조](https://www.law.go.kr/lsLinkCommonInfo.do?lsJoLnkSeq=1006185717)
 - 현재 배포 방식은 Safari에서 홈 화면에 추가하는 웹앱이다. 추후 App Store 배포를 선택하면 앱 안에서 쉽게 접근할 수 있는 처리방침 링크와 App Store Connect의 공개 URL이 모두 필요하다. 제출 전에 실제 수집 내역과 연동 도구를 확인해 앱 개인정보 공개 항목을 작성하고 지원 URL도 등록한다. [Apple의 웹앱 설치 안내](https://support.apple.com/guide/iphone/open-as-web-app-iphea86e5236/ios) · [App Review 지침 5.1.1](https://developer.apple.com/app-store/review/guidelines/#data-collection-and-storage) · [앱 개인정보 공개 안내](https://developer.apple.com/app-store/app-privacy-details/) · [App Review 제출 안내](https://developer.apple.com/app-store/review/)
 
