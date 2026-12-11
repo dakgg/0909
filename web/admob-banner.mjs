@@ -1,9 +1,5 @@
 import { AdMob, BannerAdPluginEvents, BannerAdPosition, BannerAdSize } from '@capacitor-community/admob';
-
-const demoBannerUnits = {
-  android: 'ca-app-pub-3940256099942544/9214589741',
-  ios: 'ca-app-pub-3940256099942544/2435281174',
-};
+import { demoBannerUnits } from './admob-ids.mjs';
 
 export async function mountAdMobBanner(platform) {
   const adId = demoBannerUnits[platform];

@@ -140,7 +140,7 @@ CSV는 `data/deals.csv`, `data/products.csv`, `data/sellers.csv`에 보관하고
 - Google AdSense의 웹용 스크립트와 수동 반응형 디스플레이 광고 단위를 사용한다. 홈 배너와 찜 배너의 광고 단위 ID를 구분한다. 찜의 목록·캘린더 전환과 날짜 선택은 같은 광고 영역의 표시 상태에만 반영한다. 자동 광고는 끄고 UI 목업의 배너 위치를 사용한다. [Google 디스플레이 광고 단위](https://support.google.com/adsense/answer/9274025) · [Google 광고 자동 새로고침 정책](https://support.google.com/adsense/answer/1346295?hl=ko)
 - 운영 도메인을 AdSense에 등록해 심사를 받고, 발급된 광고 판매자 정보를 `public/ads.txt`로 배포해 사이트 루트에서 제공한다. 모바일 Safari와 아이폰 홈 화면에서 실행한 웹앱은 각각 광고 표시와 레이아웃을 확인한다. [AdSense 사이트 관리](https://support.google.com/adsense/answer/12131223)
 - iOS와 Android는 Google 공식 데모 광고 단위로 하단 적응형 배너를 확인할 수 있다. 앱은 공구 ID, 검색어, 찜 목록을 광고 요청에 전달하지 않는다. [iOS 테스트 광고](https://developers.google.com/admob/ios/test-ads) · [Android 테스트 광고](https://developers.google.com/admob/android/next-gen/test-ads)
-- 운영 광고를 켜기 전에 iOS와 Android의 앱 ID 및 하단 배너 광고 단위 ID를 각각 등록한다. Google UMP의 동의 요청과 광고 개인정보 옵션, 처리방침, 스토어 개인정보 답변을 운영 설정과 대조한다. 스토어에 연결한 앱은 개발자 웹사이트의 `app-ads.txt` 검증과 AdMob 준비 상태 심사를 거친다. [Google 게시자 개인정보 공개 정책](https://support.google.com/publisherpolicies/answer/10437794) · [앱 광고 검증](https://support.google.com/admob/answer/14538460)
+- iOS와 Android의 운영 앱 ID 및 하단 배너 광고 단위 ID는 [AdMob 식별자 설정](../../web/admob-ids.mjs)에 플랫폼별로 기록한다. Google UMP의 동의 요청과 광고 개인정보 옵션, 처리방침, 스토어 개인정보 답변을 운영 설정과 대조한다. 스토어에 연결한 앱은 개발자 웹사이트의 `app-ads.txt` 검증과 AdMob 준비 상태 심사를 거친다. [Google 게시자 개인정보 공개 정책](https://support.google.com/publisherpolicies/answer/10437794) · [앱 광고 검증](https://support.google.com/admob/answer/14538460)
 
 기본 iOS·Android 빌드는 AdMob 네이티브 SDK를 포함하지 않으며 배너 공간을 예약하지 않는다. Google 데모 광고를 확인할 때만 아래 환경 변수를 설정한다. GitHub Actions의 `admob_test` 수동 실행 옵션도 같은 설정을 사용한다. Android의 테스트 워크플로는 디버그 APK만 생성한다.
 
@@ -149,7 +149,7 @@ GONGGUMOAH_ADMOB_TEST=1 npm run ios:build
 GONGGUMOAH_ADMOB_TEST=1 npm run android:build
 ```
 
-운영 ID를 발급받으면 iOS의 `ios/App/App/Info.plist`에 있는 `GADApplicationIdentifier`, Android의 `android/app/src/main/res/values/strings.xml`에 있는 `admob_app_id`에 각각 적용한다. 앱 ID와 별도로 발급한 배너 광고 단위 ID는 플랫폼별로 연결하고, UMP 및 출시 체크리스트를 확인한 뒤 운영 빌드에서 활성화한다. [출시 체크리스트](release/launch-checklist.md#ga4광고-활성화-전-확인)
+테스트 빌드의 배너는 식별자 설정의 데모 값을 사용한다. 운영 광고를 활성화할 때는 iOS의 `ios/App/App/Info.plist`에 있는 `GADApplicationIdentifier`, Android의 `android/app/src/main/res/values/strings.xml`에 있는 `admob_app_id`를 각 플랫폼의 운영 앱 ID로 설정한다. 같은 플랫폼의 운영 배너 광고 단위를 연결하고 UMP 및 출시 체크리스트를 확인한다. [출시 체크리스트](release/launch-checklist.md#ga4광고-활성화-전-확인)
 
 ## Firebase Crashlytics
 
