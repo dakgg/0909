@@ -11,7 +11,7 @@
   <div class="app calendar-screen">
     <header>
       <div class="brand"><img src="app-icon/icon-192.png" alt=""><strong>공구모아</strong></div>
-      <button id="service-button" class="service-button" type="button" hidden>서비스 정보</button>
+      <button id="menu-button" class="menu-button" type="button" aria-label="메뉴" aria-haspopup="dialog" aria-controls="service-menu" hidden><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
     </header>
     <main>
       <section id="home" hidden>
@@ -108,13 +108,22 @@
       </div>
     </div>
   </dialog>
-  <dialog id="service-menu" class="sheet" aria-labelledby="service-title">
-    <div class="sheet-title">
-      <h2 id="service-title">서비스 정보</h2>
-      <button class="text-button" type="button" data-close>닫기</button>
+  <dialog id="service-menu" class="sheet" aria-labelledby="menu-title">
+    <div id="menu-panel">
+      <div class="sheet-title">
+        <h2 id="menu-title">메뉴</h2>
+        <button class="text-button" type="button" data-close>닫기</button>
+      </div>
+      <button id="menu-service" class="sheet-link sheet-menu-link" type="button"><strong>서비스 정보</strong><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button>
     </div>
-    <button class="sheet-link" type="button" data-info="privacy"><strong>개인정보 처리방침</strong><span class="muted">찜 저장 방식과 개인정보 안내</span><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button>
-    <button class="sheet-link" type="button" data-info="support"><strong>문의</strong><span class="muted">운영팀 연락처와 공구 정보 수정 요청</span><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button>
+    <div id="service-panel" hidden>
+      <div class="sheet-title">
+        <h2 id="service-title">서비스 정보</h2>
+        <button id="service-back" class="text-button" type="button">뒤로</button>
+      </div>
+      <button class="sheet-link" type="button" data-info="privacy"><strong>개인정보 처리방침</strong><span class="muted">찜 저장 방식과 개인정보 안내</span><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button>
+      <button class="sheet-link" type="button" data-info="support"><strong>문의</strong><span class="muted">운영팀 연락처와 공구 정보 수정 요청</span><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button>
+    </div>
   </dialog>
   <dialog id="info" class="screen-dialog" aria-labelledby="privacy-heading">
     <div class="dialog-bar">

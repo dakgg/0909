@@ -361,7 +361,7 @@ export function mountFavoritesCalendar({ live = false, home = false } = {}) {
 
   function syncHeader() {
     document.querySelector('.app').classList.toggle('calendar-screen', calendarVisible());
-    byId('service-button').hidden = calendarVisible();
+    byId('menu-button').hidden = calendarVisible();
   }
 
   function showSection(section, moveFocus = true) {
@@ -416,6 +416,21 @@ export function mountFavoritesCalendar({ live = false, home = false } = {}) {
     else byId('info').close();
   }
 
+  function showMenuPanel(serviceInfo) {
+    byId('menu-panel').hidden = serviceInfo;
+    byId('service-panel').hidden = !serviceInfo;
+    byId('service-menu').setAttribute('aria-labelledby', serviceInfo ? 'service-title' : 'menu-title');
+  }
+
+  function backFromMenu() {
+    if (byId('service-panel').hidden) {
+      byId('service-menu').close();
+    } else {
+      showMenuPanel(false);
+      byId('menu-service').focus();
+    }
+  }
+
   byId('today-label').textContent = labelDate.format(dateFromKey(today));
   for (const tab of tabs) {
     tab.addEventListener('click', () => showSection(tab.getAttribute('aria-controls')));
@@ -451,7 +466,19 @@ export function mountFavoritesCalendar({ live = false, home = false } = {}) {
   for (const button of document.querySelectorAll('[data-close]')) {
     button.addEventListener('click', () => button.closest('dialog').close());
   }
-  byId('service-button').addEventListener('click', (event) => openDialog(byId('service-menu'), event.currentTarget));
+  byId('menu-button').addEventListener('click', (event) => {
+    showMenuPanel(false);
+    openDialog(byId('service-menu'), event.currentTarget);
+  });
+  byId('menu-service').addEventListener('click', () => {
+    showMenuPanel(true);
+    byId('service-back').focus();
+  });
+  byId('service-back').addEventListener('click', backFromMenu);
+  byId('service-menu').addEventListener('cancel', (event) => {
+    event.preventDefault();
+    backFromMenu();
+  });
   for (const button of document.querySelectorAll('[data-info]')) {
     button.addEventListener('click', () => {
       infoHistory.length = 0;
@@ -473,6 +500,7 @@ export function mountFavoritesCalendar({ live = false, home = false } = {}) {
     if (!dialog) return;
     event.preventDefault();
     if (byId('info').open) backFromInfo();
+    else if (byId('service-menu').open) backFromMenu();
     else dialog.close();
   });
   // The site consent UI supplies an updated true/false choice through this event.

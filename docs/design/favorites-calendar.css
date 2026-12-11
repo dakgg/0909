@@ -47,8 +47,9 @@ header, main { padding-inline: var(--inset); }
 header { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding-block: 10px 8px; }
 .brand { display: flex; align-items: center; gap: 8px; font-size: 22px; }
 .brand img { width: 30px; height: 30px; border-radius: 7px; }
-.service-button, .secondary { border: 1px solid var(--line); border-radius: 10px; background: var(--soft); color: var(--green); font-weight: 700; }
-.service-button { min-height: 36px; padding: 5px 16px; font-size: 13px; }
+.menu-button, .secondary { border: 1px solid var(--line); border-radius: 10px; background: var(--soft); color: var(--green); font-weight: 700; }
+.menu-button { display: grid; place-items: center; flex: 0 0 44px; width: 44px; height: 44px; padding: 0; }
+.menu-button .icon { width: 22px; height: 22px; }
 main { flex: 1; padding-block: 12px 24px; }
 h1 { margin-bottom: 6px; font-size: 30px; line-height: 1.2; letter-spacing: -.035em; }
 h2 { font-size: 19px; letter-spacing: -.025em; }
@@ -187,6 +188,7 @@ dialog::backdrop { background: #61786b48; }
 .sheet-link { display: grid; grid-template-columns: 1fr auto; gap: 6px; align-items: center; width: 100%; margin-top: 12px; padding: 13px 15px; border-radius: 12px; border: 1px solid var(--line); background: var(--surface); text-align: left; }
 .sheet-link .muted { grid-row: 2; }
 .sheet-link .icon { grid-column: 2; grid-row: 1 / span 2; width: 18px; color: var(--green); }
+.sheet-menu-link .icon { grid-row: 1; }
 .info-group { padding: 20px 0; border-bottom: 1px solid var(--line); }
 .info-group h2 { margin-bottom: 10px; font-size: 17px; }
 .info-group p { line-height: 1.7; }
