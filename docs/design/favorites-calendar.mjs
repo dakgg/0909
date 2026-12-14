@@ -17,6 +17,8 @@ const currentDealId = (id) => legacyDealIds.get(id) ?? id;
 
 export function mountFavoritesCalendar({ live = false, home = false } = {}) {
   const byId = (id) => document.getElementById(id);
+  const app = document.querySelector('.app');
+  const detailDialog = byId('detail');
   const tabs = document.querySelectorAll('.tab-bar button');
   const analytics = window.gonggumoahAnalytics;
   const koreaClock = new Intl.DateTimeFormat('sv-SE', {
@@ -103,12 +105,12 @@ export function mountFavoritesCalendar({ live = false, home = false } = {}) {
     (byId(focusTarget) ?? byId(fallback)).focus();
   }
 
-  function openDialog(dialog, trigger) {
+  function openDialog(dialog, trigger, focusOptions) {
     dialog.scrollTop = 0;
     dialog.addEventListener('close', () => {
       const target = trigger.id ? byId(trigger.id) ?? trigger : trigger;
-      if (target.isConnected) target.focus();
-      else document.querySelector('.tab-bar [aria-current="page"]').focus();
+      if (target.isConnected) target.focus(focusOptions);
+      else document.querySelector('.tab-bar [aria-current="page"]').focus(focusOptions);
     }, { once: true });
     dialog.showModal();
   }
@@ -150,7 +152,16 @@ export function mountFavoritesCalendar({ live = false, home = false } = {}) {
 
   function showDetail(deal, trigger) {
     renderDetail(deal);
-    openDialog(byId('detail'), trigger);
+    // Keep the list height when opening the detail hides the banner.
+    app.style.setProperty('--detail-background-padding', getComputedStyle(app).paddingBlockEnd);
+    openDialog(detailDialog, trigger, { preventScroll: true });
+    detailDialog.scrollTop = 0;
+  }
+
+  function isDetailBackdrop(event) {
+    if (event.target !== detailDialog) return false;
+    const { left, right, top, bottom } = detailDialog.getBoundingClientRect();
+    return event.clientX < left || event.clientX > right || event.clientY < top || event.clientY > bottom;
   }
 
   function updateHeart(heart, deal) {
@@ -342,7 +353,7 @@ export function mountFavoritesCalendar({ live = false, home = false } = {}) {
   const calendarVisible = () => !byId('favorites').hidden && !byId('calendar-view').hidden;
 
   function syncHeader() {
-    document.querySelector('.app').classList.toggle('calendar-screen', calendarVisible());
+    app.classList.toggle('calendar-screen', calendarVisible());
     byId('menu-button').hidden = calendarVisible();
   }
 
@@ -433,7 +444,25 @@ export function mountFavoritesCalendar({ live = false, home = false } = {}) {
   }
   byId('detail-heart').append(byId('favorites-tab').querySelector('svg').cloneNode(true));
   byId('detail-heart').addEventListener('click', () => toggleFavorite(currentDetail, 'detail-heart'));
-  byId('detail').addEventListener('close', () => { currentDetail = undefined; });
+  let backdropPress;
+  detailDialog.addEventListener('pointerdown', (event) => {
+    backdropPress = event.button === 0 && event.isPrimary && isDetailBackdrop(event)
+      ? { x: event.clientX, y: event.clientY }
+      : undefined;
+  });
+  detailDialog.addEventListener('pointercancel', () => { backdropPress = undefined; });
+  detailDialog.addEventListener('click', (event) => {
+    const start = backdropPress;
+    backdropPress = undefined;
+    if (start && isDetailBackdrop(event) && Math.hypot(event.clientX - start.x, event.clientY - start.y) <= 8) {
+      detailDialog.close();
+    }
+  });
+  detailDialog.addEventListener('close', () => {
+    currentDetail = undefined;
+    backdropPress = undefined;
+    app.style.removeProperty('--detail-background-padding');
+  });
   for (const [id, field] of [['purchase', 'purchaseUrl'], ['instagram', 'instagramUrl']]) {
     byId(id).addEventListener('click', () => {
       if (id === 'purchase') {

@@ -148,10 +148,33 @@ h2 { font-size: 19px; letter-spacing: -.025em; }
 dialog { color: inherit; background: var(--surface); border: 0; padding: 0; }
 dialog::backdrop { background: #61786b48; }
 .screen-dialog { position: fixed; inset: 0; margin: auto; max-width: 430px; max-height: none; width: 100%; height: 100%; }
+.detail-dialog {
+  --modal-gutter: 16px;
+  --modal-top: max(var(--modal-gutter), var(--top-inset));
+  --modal-right: max(var(--modal-gutter), env(safe-area-inset-right, 0px));
+  --modal-bottom: max(var(--modal-gutter), var(--bottom-inset));
+  --modal-left: max(var(--modal-gutter), env(safe-area-inset-left, 0px));
+  position: fixed;
+  inset: var(--modal-top) var(--modal-right) var(--modal-bottom) var(--modal-left);
+  margin: auto;
+  width: min(420px, calc(100% - var(--modal-left) - var(--modal-right)));
+  max-width: none;
+  max-height: calc(100% - var(--modal-top) - var(--modal-bottom));
+  max-height: calc(100dvh - var(--modal-top) - var(--modal-bottom));
+  overflow: auto;
+  overscroll-behavior: contain;
+  scroll-padding-top: 56px;
+  border-radius: 18px;
+  box-shadow: 0 12px 36px #172d2538;
+}
+.detail-dialog::backdrop { background: #172d2566; }
+html:has(.detail-dialog[open]) { overflow: hidden; }
+body:has(.detail-dialog[open]) .app { padding-block-end: var(--detail-background-padding); }
 .dialog-bar { display: grid; grid-template-columns: 44px 1fr 44px; align-items: center; text-align: center; padding: calc(4px + var(--top-inset)) var(--inset) 8px; }
+.detail-dialog .dialog-bar { position: sticky; top: 0; z-index: 1; padding-top: 4px; background: var(--surface); }
 .dialog-bar strong { grid-column: 2; grid-row: 1; }
-.dialog-back, .dialog-bar .heart { display: grid; place-items: center; min-width: 44px; min-height: 44px; padding: 0; border: 0; background: transparent; }
-.dialog-back { grid-column: 1; grid-row: 1; }
+.dialog-back, .dialog-close, .dialog-bar .heart { display: grid; place-items: center; min-width: 44px; min-height: 44px; padding: 0; border: 0; background: transparent; }
+.dialog-back, .dialog-close { grid-column: 1; grid-row: 1; }
 .dialog-bar .heart { grid-column: 3; grid-row: 1; }
 .dialog-content { padding: 4px var(--inset) 28px; }
 #detail-heading { margin: 10px 0 7px; font-size: 25px; }
