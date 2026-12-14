@@ -155,7 +155,6 @@ dialog::backdrop { background: #61786b48; }
 .dialog-bar .heart { grid-column: 3; grid-row: 1; }
 .dialog-content { padding: 4px var(--inset) 28px; }
 #detail-heading { margin: 10px 0 7px; font-size: 25px; }
-.price { margin-top: 15px; font-size: 25px; font-weight: 800; }
 .schedule { margin: 12px 0; background: var(--soft); border-radius: 13px; padding: 2px 15px; }
 .schedule div { display: grid; grid-template-columns: 60px 1fr; gap: 8px; padding: 13px 0; font-size: 14px; }
 .schedule div + div { border-top: 1px solid var(--line); }

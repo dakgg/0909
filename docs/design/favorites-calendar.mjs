@@ -42,13 +42,13 @@ export function mountFavoritesCalendar({ live = false, home = false } = {}) {
 
   // Preview records shift with today's date so the interaction stays explorable.
   let deals = live ? [] : [
-    ['sample-01', '내열 유리 밀폐용기 세트', '샘플 키친', 'sosohan.table', '주방', 29900, 0, 2],
-    ['sample-02', '스트라이프 키즈 잠옷', '샘플 키즈', 'daily.kids', '육아', 18900, -2, 0],
-    ['sample-03', '미니 무쇠 냄비', '샘플 리빙', 'warm.kitchen', '주방', 39900, 2, 5],
-    ['sample-04', '제주 노지 감귤 3kg', '샘플 마켓', 'jeju.harvest', '식품', 15900, 0, 0],
-    ['sample-05', '어린이 그림책 5권 세트', '샘플 북스', 'sample.books', '육아', 24900, null, 4],
-  ].map(([id, name, seller, account, category, price, from, to]) => ({
-    id, name, seller, account, category, price,
+    ['sample-01', '내열 유리 밀폐용기 세트', '샘플 키친', 'sosohan.table', '주방', 0, 2],
+    ['sample-02', '스트라이프 키즈 잠옷', '샘플 키즈', 'daily.kids', '육아', -2, 0],
+    ['sample-03', '미니 무쇠 냄비', '샘플 리빙', 'warm.kitchen', '주방', 2, 5],
+    ['sample-04', '제주 노지 감귤 3kg', '샘플 마켓', 'jeju.harvest', '식품', 0, 0],
+    ['sample-05', '어린이 그림책 5권 세트', '샘플 북스', 'sample.books', '육아', null, 4],
+  ].map(([id, name, seller, account, category, from, to]) => ({
+    id, name, seller, account, category,
     startsTime: '10:00',
     endsTime: '23:59',
     starts: from === null ? null : offsetDate(today, from),
@@ -64,8 +64,6 @@ export function mountFavoritesCalendar({ live = false, home = false } = {}) {
     upcoming: startsLater,
   };
   const statusLabels = { 'today-open': '오늘 오픈', 'today-close': '오늘 마감', upcoming: '오픈 예정', active: '진행 중', ended: '마감', unknown: '일정 미정' };
-  const number = new Intl.NumberFormat('ko-KR');
-
   const storageKey = live ? 'gonggumoah-favorites' : 'gonggumoah-calendar-preview-favorites';
   let canPersist = true;
   function initialFavorites() {
@@ -142,8 +140,6 @@ export function mountFavoritesCalendar({ live = false, home = false } = {}) {
     currentDetail = deal;
     byId('detail-heading').textContent = deal.name;
     byId('detail-info').textContent = sellerLabel(deal);
-    byId('detail-price').hidden = deal.price == null;
-    byId('detail-price').textContent = deal.price == null ? '' : `${number.format(deal.price)}원`;
     byId('detail-start').textContent = formatSchedule(deal.starts, deal.startsTime, true) || '일정 미정';
     byId('detail-end').textContent = formatSchedule(deal.ends, deal.endsTime, true) || '일정 미정';
     renderDetailScheduleState(deal);
