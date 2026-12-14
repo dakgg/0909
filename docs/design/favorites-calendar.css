@@ -186,7 +186,6 @@ body:has(.detail-dialog[open]) .app { padding-block-end: var(--detail-background
 .action { display: grid; place-content: center; width: 100%; margin-top: 10px; min-height: 48px; padding: 8px; border-radius: 12px; font-weight: 700; }
 .primary { border: 0; background: var(--green); color: white; }
 .outline { background: var(--surface); }
-.detail-links { display: flex; justify-content: center; gap: 24px; margin-top: 24px; padding-top: 12px; border-top: 1px solid var(--line); }
 .text-button { min-height: 36px; padding: 4px 8px; border: 0; background: transparent; color: var(--green); font-size: 13px; font-weight: 700; }
 #detail-message { margin-top: 10px; }
 .menu-drawer {
