@@ -47,9 +47,8 @@ export function mountFavoritesCalendar({ live = false, home = false } = {}) {
     ['sample-03', '미니 무쇠 냄비', '샘플 리빙', 'warm.kitchen', '주방', 39900, 2, 5],
     ['sample-04', '제주 노지 감귤 3kg', '샘플 마켓', 'jeju.harvest', '식품', 15900, 0, 0],
     ['sample-05', '어린이 그림책 5권 세트', '샘플 북스', 'sample.books', '육아', 24900, null, 4],
-  ].map(([id, name, seller, account, category, price, from, to], index) => ({
+  ].map(([id, name, seller, account, category, price, from, to]) => ({
     id, name, seller, account, category, price,
-    photo: index < 4 ? id : null,
     startsTime: '10:00',
     endsTime: '23:59',
     starts: from === null ? null : offsetDate(today, from),
@@ -124,18 +123,6 @@ export function mountFavoritesCalendar({ live = false, home = false } = {}) {
     badge.textContent = statusLabels[state];
   }
 
-  function setArt(art, deal) {
-    art.className = 'product-art detail-art';
-    art.setAttribute('aria-hidden', 'true');
-    art.replaceChildren();
-    delete art.dataset.photo;
-    if (deal.photo) art.dataset.photo = deal.photo;
-    else {
-      const icon = byId('home-tab').querySelector('svg').cloneNode(true);
-      art.append(icon);
-    }
-  }
-
   function formatSchedule(date, time, full = false) {
     if (!date) return '';
     const label = full ? labelDate.format(dateFromKey(date)) : date.slice(5).replace('-', '.');
@@ -163,7 +150,6 @@ export function mountFavoritesCalendar({ live = false, home = false } = {}) {
     byId('instagram').hidden = live && !deal.instagramUrl;
     byId('detail-message').hidden = true;
     updateHeart(byId('detail-heart'), deal);
-    setArt(byId('detail-art'), deal);
   }
 
   function showDetail(deal, trigger) {

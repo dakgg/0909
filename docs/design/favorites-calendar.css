@@ -112,18 +112,6 @@ h2 { font-size: 19px; letter-spacing: -.025em; }
 .product-row .dates { grid-area: dates; }
 .product-row .pill { grid-area: status; font-size: 11px; line-height: 14px; padding: 1px 6px; }
 .pill[data-state="today-close"] { background: #fbeae0; color: #a3472e; }
-.product-art { display: block; width: 100%; aspect-ratio: 1; border-radius: 11px; background: #e8f0e9; }
-/* Frame the original product photos inside the 1512 × 1100 reference mockup. */
-.product-art[data-photo] {
-  background-image: url("ui-mockup.png");
-  background-repeat: no-repeat;
-}
-.product-art[data-photo="sample-01"] { background-size: 1643.478% 1195.652%; background-position: 8.0986% 51.1905%; }
-.product-art[data-photo="sample-02"] { background-size: 1643.478% 1195.652%; background-position: 8.0986% 63.2937%; }
-.product-art[data-photo="sample-03"] { background-size: 2520% 1833.333%; background-position: 7.9201% 83.8462%; }
-.product-art[data-photo="sample-04"] { background-size: 1643.478% 1195.652%; background-position: 75.1408% 52.5794%; }
-.product-art .icon { color: var(--green); margin: auto; width: 28px; height: 28px; }
-.product-art:has(.icon) { display: grid; }
 .heart { display: grid; place-items: center; flex: 0 0 44px; min-width: 44px; min-height: 44px; border: 0; border-radius: 8px; background: #edf3ed; color: var(--green); }
 .heart[aria-pressed="true"] .icon { fill: currentColor; }
 .product-row .heart { background: transparent; }
@@ -166,9 +154,6 @@ dialog::backdrop { background: #61786b48; }
 .dialog-back { grid-column: 1; grid-row: 1; }
 .dialog-bar .heart { grid-column: 3; grid-row: 1; }
 .dialog-content { padding: 4px var(--inset) 28px; }
-.detail-art { border-radius: 12px; aspect-ratio: 350 / 239; margin-bottom: 16px; }
-.detail-art[data-photo="sample-01"] { background-size: 432% 460.251%; background-position: 50% 27.7584%; }
-.detail-art[data-photo]:not([data-photo="sample-01"]) { aspect-ratio: 1; max-width: 270px; margin-inline: auto; }
 #detail-heading { margin: 10px 0 7px; font-size: 25px; }
 .price { margin-top: 15px; font-size: 25px; font-weight: 800; }
 .schedule { margin: 12px 0; background: var(--soft); border-radius: 13px; padding: 2px 15px; }
