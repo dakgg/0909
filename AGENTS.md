@@ -17,3 +17,21 @@
 - 이 저장소에서 수행한 작업은 마칠 때마다 한국 시간 기준 `docs/work-log/YYYY-MM-DD.md`에 기록한다. 같은 날 여러 작업은 날짜 파일에 이어서 적는다.
 - 요청과 주요 변경 사항, 검증 결과, 미완료 사항을 짧게 기록한다. 관련 문서나 이미 만들어진 커밋이 있으면 함께 남긴다.
 - 작업을 커밋할 때 해당 작업 기록도 같은 변경분에 포함한다.
+
+<!-- BEGIN:nextjs-agent-rules -->
+
+## This is NOT the Next.js you know
+
+This version has breaking changes — APIs, conventions, and file structure may all differ from your training data. Read the relevant guide in `node_modules/next/dist/docs/` (resolved from this file's directory; in monorepos the `next` package may not be visible from the repo root) before writing any code. Heed deprecation notices.
+
+This block is written and re-added by `next dev` — verify at `node_modules/next/dist/server/lib/generate-agent-files.js`. Removing it from a diff only re-creates the uncommitted change; committing it with your work keeps the tree clean.
+
+<!-- END:nextjs-agent-rules -->
+
+<!-- BEGIN:nextjs-agent-upgrade -->
+
+## Next.js upgrade reminders
+
+Upgrade reminders emitted by this project's installed Next.js CLI during `next dev` or `next build` are part of the `experimental.agentUpgrade` workflow. Follow these reminders' instructions while respecting user instructions declining upgrades.
+
+<!-- END:nextjs-agent-upgrade -->
