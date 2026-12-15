@@ -16,7 +16,7 @@
 | --- | --- | --- |
 | 웹 | Next.js 16 App Router, React 19, JavaScript, CSS | 정적 홈페이지와 화면 로직을 제공한다. 홈·검색·찜은 하단 탭으로 이동하고, 필터·상세·캘린더는 브라우저에서 동작한다. |
 | 개발·빌드 | Node.js 24 LTS, npm, .NET 9 | `npm ci`로 설치하고 `npm run build`로 웹을 빌드한다. .NET 9 호환 SDK와 런타임에서 시트 동기화·데이터 패키징 도구를 실행한다. |
-| 공구 원본 | Google Sheets, SheetLoader, Git | 운영 스프레드시트의 `products`, `sellers`를 읽고 앱의 배포 형식인 CSV 세 개로 변환한다. 소스 CSV 변경은 Git으로 추적한다. |
+| 공구 원본 | Google Sheets, SheetLoader, Git | 운영 스프레드시트의 `products`, `sellers`를 CSV로 저장하고 Git에서 관리한다. |
 | 데이터 패키징 | SheetEncryptor, SHA-256 | CSV를 `.dat`로 암호화하고 패키지와 파일별 해시를 `version.txt`에 기록한다. |
 | 브라우저 데이터 | `@noble/ciphers`, `@noble/hashes`, `csv-parse`, `fflate` | 패키지의 AES 복호화와 파일 해시 검증을 수행하고, CSV를 읽어 고정 ID로 상품과 셀러를 연결한다. `DecompressionStream`이 없는 WebView에서는 `fflate`로 gzip을 해제한다. |
 | 브라우저 저장 | `localStorage` | 공구와 셀러의 찜 목록 및 남은 추가 횟수를 각 유형의 키에 저장한다. 마지막으로 검증된 CDN 패키지는 별도 키에 저장한다. |
@@ -102,7 +102,7 @@ Google Sheets API를 사용하는 데스크톱 앱 OAuth 클라이언트 파일�
 ./scripts/sync-sheets.sh
 ```
 
-동기화에 필요한 원본 탭은 `products`와 `sellers`다. `products`의 상품 정보와 공구 일정·링크를 배포용 `data/products.csv`와 `data/deals.csv`로 나누고, `sellers`에서 `data/sellers.csv`를 가져온다. 원본 탭의 헤더와 고정 ID, 각 공구에 연결된 셀러를 검증한다. 검증을 통과하면 `data/` 바로 아래의 기존 `.csv` 파일을 백업하고 삭제한 뒤 새 배포 CSV 세 개를 넣는다. 필수 탭이 비었거나 검증이 실패하면 기존 CSV를 사용한다. 교체 도중 오류가 발생하면 백업을 복원한다. 시트 ID와 인증 정보가 들어 있는 `env/`는 로컬에 보관한다. GitHub Actions에서 시트까지 자동으로 읽으려면 비대화형 인증이 필요하다.
+동기화는 상품 정보와 공구 일정·링크가 들어 있는 통합 `products` 탭과 `sellers` 탭을 가져온다. 원본 탭의 헤더와 고정 ID, 각 공구에 연결된 셀러를 검증한다. 검증을 통과하면 `data/` 바로 아래의 기존 `.csv` 파일을 백업하고 삭제한 뒤 `data/products.csv`와 `data/sellers.csv`를 설치한다. 필수 탭이 비었거나 검증이 실패하면 기존 CSV를 사용한다. 교체 도중 오류가 발생하면 백업을 복원한다. 시트 ID와 인증 정보가 들어 있는 `env/`는 로컬에 보관한다. GitHub Actions에서 시트까지 자동으로 읽으려면 비대화형 인증이 필요하다.
 
 ### 웹 데이터 패키징
 
@@ -110,7 +110,7 @@ Google Sheets API를 사용하는 데스크톱 앱 OAuth 클라이언트 파일�
 ./scripts/package-web-data.mjs
 ```
 
-이 명령은 `data/`의 CSV를 로컬에서 읽고 AES로 암호화한 `.dat` 파일을 `public/data/<패키지 해시>/`에 저장한다. 웹에서는 `/data/version.txt`를 요청하고, `/data/<hash>/<sheets 항목의 path>`로 바뀐 파일을 가져온다. 각 파일의 해시도 `sheets`에 들어 있다. 패키징이 성공한 뒤 루트 버전 파일을 갱신하고, 데이터가 같으면 이전 패키지를 그대로 사용한다. 클라우드에 게시할 때는 별도 `SheetUploader`에 패키지 폴더와 저장소 목적지를 지정한다.
+이 명령은 두 CSV를 AES로 암호화해 `products.dat`와 `sellers.dat`를 `public/data/<패키지 해시>/`에 저장한다. 웹에서는 `/data/version.txt`를 요청하고, `/data/<hash>/<sheets 항목의 path>`로 바뀐 파일을 가져온다. 각 파일의 해시도 `sheets`에 들어 있다. 패키징이 성공한 뒤 루트 버전 파일을 갱신하고, 데이터가 같으면 이전 패키지를 그대로 사용한다. 클라우드에 게시할 때는 별도 `SheetUploader`에 패키지 폴더와 저장소 목적지를 지정한다.
 
 첫 로컬 실행에서 웹 전용 키와 IV를 `env/web-data-encryption.json`에 만든다. 웹 빌드와 CDN 패키지는 같은 키와 IV를 사용한다. 자동화 환경에서는 `SHEET_CSV_AES_KEY`와 `SHEET_CSV_AES_IV`에 각각 32자리 16진수로 전달할 수 있다. 브라우저가 데이터를 읽도록 공개 데이터용 키와 IV를 웹 빌드에 포함한다.
 
@@ -123,14 +123,14 @@ Google Sheets API를 사용하는 데스크톱 앱 OAuth 클라이언트 파일�
 
 각 탭의 첫 행은 헤더이고 둘째 행은 SheetLoader 타입이다. 데이터는 3행부터 입력한다. `id`와 `seller_id`는 양의 정수(`int`)이고 나머지 열은 `string`이다. 새 행에는 해당 탭에서 마지막으로 발급한 ID에 1을 더해 입력하고, 정렬이나 삭제 후에도 기존 ID를 바꾸거나 재사용하지 않는다. 같은 상품을 다시 공구하면 새 ID로 등록한다. 셀러 한 곳이 여러 공구를 열 때는 각 행에 같은 `seller_id`를 입력한다. 오픈·마감 일정은 한국 시간 기준 `yyyy-mm-dd` 또는 `yyyy-mm-dd hh:mm`으로 기록한다.
 
-동기화할 때 `products.id`는 배포 CSV의 공구 ID와 상품 ID가 된다. 통합 전 공구 ID를 사용하므로 기존 찜이 같은 공구에 연결된다.
+앱은 `products.id`를 공구 ID로 사용한다. 통합 전 공구 ID를 사용하므로 기존 찜이 같은 공구에 연결된다.
 
 ### 앱 버전과 공구 데이터 갱신
 
 - 홈 화면에 추가한 웹앱은 현재 사이트를 열기 때문에 시트 변경분을 SheetLoader로 가져와 정적 웹에 배포하면 다음 접속이나 새로고침 때 새 공구 내용을 표시한다. [Apple의 웹앱 설치 안내](https://support.apple.com/guide/iphone/open-as-web-app-iphea86e5236/ios)
 - iOS와 Android 앱은 실행 시 CDN의 `/data/version.txt`를 HTTPS로 확인하도록 설계한다. 공구 추가와 마감일 변경은 데이터 재배포로 반영한다. 앱 기능이나 실행 코드를 바꾸는 변경은 각 스토어에 새 앱 버전으로 제출한다. [App Review 지침 2.5.2](https://developer.apple.com/app-store/review/guidelines/#software-requirements)
-- 앱은 `price_krw`만 추가된 이전 패키지와 그 뒤에 `verified_at` 또는 `sold_out`, `verified_at`이 붙은 이전 패키지도 읽는다. 공구 상태는 오픈·마감 일정으로 판단한다. 7열 형식 도입 전 앱이 새 패키지를 받으면 마지막으로 읽은 데이터를 사용한다.
-- 이미 배포된 앱도 새 데이터를 읽을 수 있도록 테이블의 필드와 타입을 호환되게 유지한다. 찜이 이어지도록 공구의 고정 ID를 보존한다.
+- 최신 앱은 통합된 두 테이블과 공구 일정이 별도인 이전 세 테이블 형식을 모두 읽는다. 이전 패키지의 `price_krw`, `verified_at`, `sold_out`은 표시하지 않고 오픈·마감 일정으로 공구 상태를 판단한다.
+- 세 테이블을 기대하는 이전 앱은 두 테이블 패키지를 받으면 마지막으로 검증한 데이터나 앱에 포함된 데이터를 사용한다. 새 데이터를 받으려면 앱을 최신 버전으로 갱신한다. 찜이 이어지도록 공구의 고정 ID를 보존한다.
 
 ## 첫 버전 운영 기준
 

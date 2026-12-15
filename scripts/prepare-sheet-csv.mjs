@@ -1,17 +1,16 @@
-import { existsSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { parse } from 'csv-parse/sync';
 
 const columns = {
-  deals: ['id', 'product_id', 'seller_id', 'instagram_post_url', 'purchase_url', 'starts_at', 'ends_at'],
-  products: ['id', 'name', 'brand', 'category'],
+  products: ['id', 'name', 'brand', 'category', 'seller_id', 'instagram_post_url', 'purchase_url', 'starts_at', 'ends_at'],
   sellers: ['id', 'name', 'instagram_handle', 'instagram_url'],
 };
-const sheetProductColumns = [...columns.products, ...columns.deals.slice(2)];
 
-function readTable(directory, name, expectedHeader) {
+function readTable(directory, name) {
   const path = join(directory, `${name}.csv`);
   if (!existsSync(path)) throw new Error(`Missing ${name}.csv. Check that the sheet has data rows.`);
+  const expectedHeader = columns[name];
   const rows = parse(readFileSync(path), {
     bom: true,
     skip_empty_lines: true,
@@ -38,18 +37,9 @@ function indexRows(name, rows) {
   return index;
 }
 
-function writeTable(directory, name, rows) {
-  const header = columns[name];
-  const lines = rows.map((row) => header.map((column) => {
-    const value = row[column];
-    return /[,"\r\n]/.test(value) ? `"${value.replaceAll('"', '""')}"` : value;
-  }).join(','));
-  writeFileSync(join(directory, `${name}.csv`), [header.join(','), ...lines, ''].join('\n'));
-}
-
-function prepareSheetCsv(directory) {
-  const products = readTable(directory, 'products', sheetProductColumns);
-  const sellers = readTable(directory, 'sellers', columns.sellers);
+function validateSheetCsv(directory) {
+  const products = readTable(directory, 'products');
+  const sellers = readTable(directory, 'sellers');
   indexRows('products', products);
   const sellersById = indexRows('sellers', sellers);
   for (const product of products) {
@@ -58,15 +48,11 @@ function prepareSheetCsv(directory) {
       throw new Error(`Deal ${product.id} references an unknown or unnamed seller: ${product.seller_id}.`);
     }
   }
-
-  const deals = products.map((row) => ({ ...row, product_id: row.id }));
-  writeTable(directory, 'deals', deals);
-  writeTable(directory, 'products', products);
 }
 
 try {
   if (process.argv.length !== 3) throw new Error('Usage: node scripts/prepare-sheet-csv.mjs <staging-directory>');
-  prepareSheetCsv(process.argv[2]);
+  validateSheetCsv(process.argv[2]);
 } catch (error) {
   console.error(error.message);
   process.exitCode = 1;

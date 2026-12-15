@@ -5,14 +5,22 @@ import { parse } from 'csv-parse/browser/esm/sync';
 import { gunzipSync } from 'fflate';
 
 const columns = {
-  deals: 'id,product_id,seller_id,instagram_post_url,purchase_url,starts_at,ends_at',
-  products: 'id,name,brand,category',
-  sellers: 'id,name,instagram_handle,instagram_url',
+  products: ['id,name,brand,category,seller_id,instagram_post_url,purchase_url,starts_at,ends_at'],
+  sellers: ['id,name,instagram_handle,instagram_url'],
 };
-// Older bundled, cached, or CDN snapshots can still contain these columns.
-const previousDealsColumns = columns.deals + ',price_krw';
-const legacyDealsColumns = [previousDealsColumns, previousDealsColumns + ',verified_at', previousDealsColumns + ',sold_out,verified_at'];
-const names = Object.keys(columns);
+// Older snapshots can still have a separate table for deal schedules and links.
+const previousDealsColumns = 'id,product_id,seller_id,instagram_post_url,purchase_url,starts_at,ends_at';
+const previousPricedDealsColumns = previousDealsColumns + ',price_krw';
+const previousColumns = {
+  deals: [
+    previousDealsColumns,
+    previousPricedDealsColumns,
+    previousPricedDealsColumns + ',verified_at',
+    previousPricedDealsColumns + ',sold_out,verified_at',
+  ],
+  products: ['id,name,brand,category'],
+  sellers: columns.sellers,
+};
 const hashPattern = /^[0-9a-f]{64}$/;
 const textEncoder = new TextEncoder();
 const textDecoder = new TextDecoder('utf-8', { fatal: true });
@@ -33,16 +41,18 @@ function validateManifest(manifest) {
   if (!hashPattern.test(manifest?.hash) || !Number.isFinite(Date.parse(manifest.date))) {
     throw new Error('공구 데이터 버전 파일을 읽을 수 없어요.');
   }
-  for (const name of names) {
+  const snapshotColumns = Object.keys(manifest.sheets ?? {}).includes('deals') ? previousColumns : columns;
+  for (const name of Object.keys(snapshotColumns)) {
     const entry = manifest.sheets?.[name];
     if (entry?.path !== name + '.dat' || !hashPattern.test(entry.hash)
       || !Number.isSafeInteger(entry.size) || entry.size <= 0) {
       throw new Error('공구 데이터 파일 정보가 올바르지 않아요.');
     }
   }
+  return snapshotColumns;
 }
 
-async function decodeTable(name, entry, data, encryption) {
+async function decodeTable(name, entry, data, encryption, expectedHeaders) {
   if (typeof data !== 'string') throw new Error(name + '.dat 파일이 없어요.');
   const bytes = textEncoder.encode(data);
   if (bytes.length !== entry.size || bytesToHex(sha256(bytes)) !== entry.hash) {
@@ -55,9 +65,7 @@ async function decodeTable(name, entry, data, encryption) {
     bom: true,
     skip_empty_lines: true,
     columns(header) {
-      const actual = header.join(',');
-      const isLegacyDeals = name === 'deals' && legacyDealsColumns.includes(actual);
-      if (actual !== columns[name] && !isLegacyDeals) throw new Error(name + '의 CSV 열이 일치하지 않아요.');
+      if (!expectedHeaders.includes(header.join(','))) throw new Error(name + '의 CSV 열이 일치하지 않아요.');
       return header;
     },
   });
@@ -95,14 +103,16 @@ function joinCatalog(tables) {
   const sellersById = indexById(tables.sellers.map((seller) => ({
     id: seller.id, name: seller.name, account: seller.instagram_handle.replace(/^@/, ''),
   })));
-  const deals = [...indexById(tables.deals).values()].map((row) => {
-    const product = products.get(row.product_id);
+  const rows = tables.deals
+    ? [...indexById(tables.deals).values()].map((row) => ({ ...products.get(row.product_id), ...row }))
+    : [...products.values()];
+  const deals = rows.map((row) => {
     const seller = sellersById.get(row.seller_id);
-    if (!product?.name || !seller?.name) throw new Error('공구에 연결된 상품이나 셀러가 없어요.');
+    if (!row.name || !seller?.name) throw new Error('공구에 연결된 상품이나 셀러가 없어요.');
     const start = parseDate(row.starts_at);
     const end = parseDate(row.ends_at);
     return {
-      id: row.id, name: product.name, brand: product.brand, category: product.category,
+      id: row.id, name: row.name, brand: row.brand, category: row.category,
       sellerId: seller.id, seller: seller.name, account: seller.account,
       starts: start.date, startsTime: start.time, ends: end.date, endsTime: end.time,
       purchaseUrl: optionalUrl(row.purchase_url),
@@ -113,9 +123,9 @@ function joinCatalog(tables) {
 }
 
 async function decodeSnapshot(snapshot, encryption) {
-  validateManifest(snapshot.manifest);
-  const tables = await Promise.all(names.map(async (name) => [
-    name, await decodeTable(name, snapshot.manifest.sheets[name], snapshot.files[name], encryption),
+  const snapshotColumns = validateManifest(snapshot.manifest);
+  const tables = await Promise.all(Object.entries(snapshotColumns).map(async ([name, expectedHeaders]) => [
+    name, await decodeTable(name, snapshot.manifest.sheets[name], snapshot.files[name], encryption, expectedHeaders),
   ]));
   return joinCatalog(Object.fromEntries(tables));
 }
@@ -137,11 +147,12 @@ export async function loadCatalog(config, showDeals) {
   if (!config.versionUrl) return;
 
   const versionUrl = new URL(config.versionUrl, window.location.href);
-  const cacheKey = 'gonggumoah-catalog-v1:' + versionUrl.href;
+  const cacheKey = 'gonggumoah-catalog-v2:' + versionUrl.href;
+  const previousCacheKey = 'gonggumoah-catalog-v1:' + versionUrl.href;
   let current = baseline;
 
   try {
-    const cached = JSON.parse(localStorage.getItem(cacheKey));
+    const cached = JSON.parse(localStorage.getItem(cacheKey) ?? localStorage.getItem(previousCacheKey));
     if (cached && cached.manifest.hash !== current.manifest.hash
       && Date.parse(cached.manifest.date) >= Date.parse(baseline.manifest.date)) {
       await showSnapshot(cached);
@@ -153,13 +164,13 @@ export async function loadCatalog(config, showDeals) {
 
   try {
     const manifest = await request(versionUrl, { cache: 'no-cache' }, 'json');
-    validateManifest(manifest);
+    const snapshotColumns = validateManifest(manifest);
     if (manifest.hash === current.manifest.hash) return;
     const directory = new URL(manifest.hash + '/', versionUrl);
-    const files = await Promise.all(names.map(async (name) => {
+    const files = await Promise.all(Object.keys(snapshotColumns).map(async (name) => {
       const entry = manifest.sheets[name];
-      if (entry.hash === current.manifest.sheets[name].hash) return [name, current.files[name]];
-      if (entry.hash === baseline.manifest.sheets[name].hash) return [name, baseline.files[name]];
+      if (entry.hash === current.manifest.sheets[name]?.hash) return [name, current.files[name]];
+      if (entry.hash === baseline.manifest.sheets[name]?.hash) return [name, baseline.files[name]];
       return [name, await request(new URL(entry.path, directory), {}, 'text')];
     }));
     const next = { manifest, files: Object.fromEntries(files) };

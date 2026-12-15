@@ -19,7 +19,7 @@ done
 output_root="$root/data"
 staging_dir="$output_root/.sync"
 backup_dir="$staging_dir/previous"
-csv_files=(deals.csv products.csv sellers.csv)
+csv_files=(products.csv sellers.csv)
 replacing=0
 
 restore_csvs() {
