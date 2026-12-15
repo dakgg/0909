@@ -71,7 +71,8 @@ export function mountFavoritesCalendar({ live = false, home = false, showFavorit
     all: () => true,
     'today-open': (deal) => deal.starts === today,
     'today-close': (deal) => deal.ends === today,
-    active: (deal) => deal.starts && deal.ends && !startsLater(deal) && !hasEnded(deal),
+    // An opened deal without an end date stays open until the sheet records one.
+    active: (deal) => Boolean(deal.starts) && !startsLater(deal) && !hasEnded(deal),
     upcoming: startsLater,
   };
   const statusLabels = { 'today-open': '오늘 오픈', 'today-close': '오늘 마감', upcoming: '오픈 예정', active: '진행 중', ended: '마감', unknown: '일정 미정' };
@@ -495,11 +496,14 @@ export function mountFavoritesCalendar({ live = false, home = false, showFavorit
   const byEnd = (a, b) => endKey(a).localeCompare(endKey(b));
   const homeGroups = [
     // A deal opening later today belongs to 오픈 예정 until it opens, even if it also closes today.
-    { key: 'today-close', title: '오늘 마감', match: (deal) => matchesSchedule['today-close'](deal) && !startsLater(deal), sort: byEnd },
+    { key: 'today-close', title: '오늘 마감', match: (deal) => matchesSchedule['today-close'](deal) && !startsLater(deal), sort: byEnd, always: true },
     { key: 'active', title: '진행 중', match: matchesSchedule.active, sort: byEnd },
     { key: 'upcoming', title: '오픈 예정', match: matchesSchedule.upcoming, sort: (a, b) => startKey(a).localeCompare(startKey(b)) },
     { key: 'unknown', title: '일정 미정', match: () => true, sort: (a, b) => a.name.localeCompare(b.name, 'ko') },
   ];
+  // Groups are matched in the order above but shown in this order.
+  const homeGroupOrder = ['active', 'today-close', 'upcoming', 'unknown']
+    .map((key) => homeGroups.find((group) => group.key === key));
 
   function renderHome() {
     const current = deals.filter((deal) => !hasEnded(deal));
@@ -516,7 +520,7 @@ export function mountFavoritesCalendar({ live = false, home = false, showFavorit
       if (homeCategory && deal.category !== homeCategory) continue;
       buckets.get(homeGroups.find(({ match }) => match(deal)).key).push(deal);
     }
-    const sections = homeGroups.filter(({ key }) => buckets.get(key).length).map(({ key, title, sort }) => {
+    const sections = homeGroupOrder.filter(({ key, always }) => always || buckets.get(key).length).map(({ key, title, sort }) => {
       const items = buckets.get(key).sort(sort);
       const expanded = expandedGroups.has(key);
       const section = document.createElement('section');
@@ -532,6 +536,7 @@ export function mountFavoritesCalendar({ live = false, home = false, showFavorit
       const list = document.createElement('div');
       list.className = 'cards product-list';
       list.append(...(expanded ? items : items.slice(0, homePreviewCount)).map((deal) => row(deal, 'all')));
+      if (!items.length) list.append(empty(`${homeCategory ? `${homeCategory} 중 ` : ''}${title} 공구가 없어요.`));
       section.append(heading, list);
       if (items.length > homePreviewCount) {
         const more = document.createElement('button');
