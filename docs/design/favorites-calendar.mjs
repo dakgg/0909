@@ -136,6 +136,12 @@ export function mountFavoritesCalendar({ live = false, home = false, showFavorit
   let searchSellerId;
   let searchScroll = 0;
   const expandedGroups = new Set();
+  let dataMeta = live ? undefined : { source: 'sample' };
+  let dataStatus = live ? undefined : { state: 'sample' };
+  const kstTime = new Intl.DateTimeFormat('ko-KR', {
+    timeZone: 'Asia/Seoul', year: 'numeric', month: 'long', day: 'numeric', hour: '2-digit', minute: '2-digit', hourCycle: 'h23',
+  });
+  const kstClock = new Intl.DateTimeFormat('ko-KR', { timeZone: 'Asia/Seoul', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' });
   const homePreviewCount = 5;
   let currentDetail;
   const infoHistory = [];
@@ -682,7 +688,31 @@ export function mountFavoritesCalendar({ live = false, home = false, showFavorit
     byId('search-deals').replaceChildren(...rows);
   }
 
+  function renderDataInfo() {
+    const set = (id, text, state) => {
+      const field = byId(id);
+      field.textContent = text;
+      if (state) field.dataset.state = state;
+      else delete field.dataset.state;
+    };
+    const date = dataMeta?.date ? new Date(dataMeta.date) : undefined;
+    set('data-date', dataMeta?.source === 'sample' ? '예시 데이터' : date && Number.isFinite(date.getTime()) ? kstTime.format(date) : '-');
+    const open = deals.filter((deal) => !hasEnded(deal)).length;
+    set('data-deals', `${deals.length}건 (진행·예정 ${open}건)`);
+    set('data-sellers', `${sellerFavorites.sellers().length}곳`);
+    set('data-source', {
+      bundled: '앱에 포함된 데이터', cached: '이 기기에 저장된 최신 데이터', cdn: '서버에서 받은 최신 데이터', sample: '프로토타입 샘플',
+    }[dataMeta?.source] ?? '불러오는 중');
+    const at = dataStatus?.at ? kstClock.format(dataStatus.at) : '';
+    set('data-check', {
+      off: '서버 갱신 미사용', checking: '확인 중…', latest: `최신 상태 (${at} 확인)`, updated: `${at} 새 데이터로 갱신`,
+      failed: `확인 실패 · 기존 데이터 사용 (${at})`, sample: '-',
+    }[dataStatus?.state] ?? '확인 전', dataStatus?.state);
+    set('data-version', dataMeta?.hash ? dataMeta.hash.slice(0, 8) : '-');
+  }
+
   function render() {
+    renderDataInfo();
     const saved = favoriteDeals();
     byId('favorite-count').textContent = `찜한 공구 ${saved.length}개 · 남은 찜 추가 ${favoriteAddsRemaining}회${canPersist ? '' : ' · 이 브라우저에 저장할 수 없어요'}`;
     renderHome();
@@ -955,7 +985,8 @@ export function mountFavoritesCalendar({ live = false, home = false, showFavorit
     showSection(initialView === 'home' ? 'home' : 'search-view', false);
     showView('list');
   }
-  return (loaded, sellers) => {
+  const showCatalog = (loaded, sellers, meta) => {
+    if (meta) dataMeta = meta;
     deals = loaded.map((deal) => ({ ...deal, id: currentDealId(deal.id) }));
     sellerFavorites.setCatalog(deals, sellers);
     restoreFavorites();
@@ -966,4 +997,9 @@ export function mountFavoritesCalendar({ live = false, home = false, showFavorit
       else byId('detail').close();
     }
   };
+  showCatalog.setDataStatus = (status) => {
+    dataStatus = status;
+    renderDataInfo();
+  };
+  return showCatalog;
 }

@@ -148,15 +148,21 @@ async function request(url, options, readAs) {
   return response[readAs]();
 }
 
+// `showDeals.setDataStatus`, when present, receives the CDN check result for the menu's data info.
 export async function loadCatalog(config, showDeals) {
-  async function showSnapshot(snapshot) {
+  const setStatus = (state) => showDeals.setDataStatus?.({ state, at: new Date() });
+  async function showSnapshot(snapshot, source) {
     const { deals, sellers } = await decodeSnapshot(snapshot, config.encryption);
-    showDeals(deals, sellers);
+    showDeals(deals, sellers, { date: snapshot.manifest.date, hash: snapshot.manifest.hash, source });
   }
 
   const baseline = { manifest: config.manifest, files: config.files };
-  await showSnapshot(baseline);
-  if (!config.versionUrl) return;
+  await showSnapshot(baseline, 'bundled');
+  if (!config.versionUrl) {
+    setStatus('off');
+    return;
+  }
+  setStatus('checking');
 
   const versionUrl = new URL(config.versionUrl, window.location.href);
   const cacheKey = 'gonggumoah-catalog-v2:' + versionUrl.href;
@@ -167,7 +173,7 @@ export async function loadCatalog(config, showDeals) {
     const cached = JSON.parse(localStorage.getItem(cacheKey) ?? localStorage.getItem(previousCacheKey));
     if (cached && cached.manifest.hash !== current.manifest.hash
       && Date.parse(cached.manifest.date) >= Date.parse(baseline.manifest.date)) {
-      await showSnapshot(cached);
+      await showSnapshot(cached, 'cached');
       current = cached;
     }
   } catch {
@@ -177,7 +183,10 @@ export async function loadCatalog(config, showDeals) {
   try {
     const manifest = await request(versionUrl, { cache: 'no-cache' }, 'json');
     const snapshotColumns = validateManifest(manifest);
-    if (manifest.hash === current.manifest.hash) return;
+    if (manifest.hash === current.manifest.hash) {
+      setStatus('latest');
+      return;
+    }
     const directory = new URL(manifest.hash + '/', versionUrl);
     const files = await Promise.all(Object.keys(snapshotColumns).map(async (name) => {
       const entry = manifest.sheets[name];
@@ -186,7 +195,8 @@ export async function loadCatalog(config, showDeals) {
       return [name, await request(new URL(entry.path, directory), {}, 'text')];
     }));
     const next = { manifest, files: Object.fromEntries(files) };
-    await showSnapshot(next);
+    await showSnapshot(next, 'cdn');
+    setStatus('updated');
     try {
       localStorage.setItem(cacheKey, JSON.stringify(next));
     } catch {
@@ -194,5 +204,6 @@ export async function loadCatalog(config, showDeals) {
     }
   } catch (error) {
     console.warn('CDN 공구 데이터 갱신을 건너뛰었어요.', error);
+    setStatus('failed');
   }
 }
