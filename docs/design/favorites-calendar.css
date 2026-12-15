@@ -67,7 +67,31 @@ h2 { font-size: 19px; letter-spacing: -.025em; }
 .pill { border: 0; padding: 5px 10px; border-radius: 999px; background: #e6efe8; color: var(--green); font-size: 12px; font-weight: 700; white-space: nowrap; }
 .filters .pill { min-height: 28px; }
 .filters .pill[aria-pressed="true"] { background: var(--green); color: #fff; }
-.category { display: block; max-width: 100%; min-height: 34px; margin-bottom: 11px; border: 1px solid var(--line); border-radius: 8px; padding-inline: 8px; background: var(--surface); font-size: 13px; }
+.chips {
+  display: flex;
+  gap: 6px;
+  margin: 14px calc(-1 * var(--inset)) 0;
+  padding: 2px var(--inset);
+  overflow-x: auto;
+  scrollbar-width: none;
+  overscroll-behavior-x: contain;
+}
+.chips::-webkit-scrollbar { display: none; }
+.chips .pill { flex: none; min-height: 36px; padding: 6px 14px; border: 1px solid var(--line); background: var(--surface); color: var(--muted); font-size: 14px; }
+.chips .pill[aria-pressed="true"] { border-color: var(--green); background: var(--green); color: #fff; }
+#search-categories { margin: 0 calc(-1 * var(--inset)) 14px; }
+.home-group { margin-top: 26px; }
+.home-group h2 { display: flex; align-items: baseline; gap: 7px; margin-bottom: 2px; font-size: 18px; }
+.home-group h2 .count { color: var(--muted); font-size: 13px; font-weight: 600; }
+.home-group[data-group="today-close"] h2 { color: #a3472e; }
+.more-button { width: 100%; min-height: 44px; margin-top: 10px; font-size: 14px; }
+#seller-results { margin-bottom: 22px; }
+#seller-results h2, #search-results { font-size: 17px; }
+#search-results { margin-bottom: 2px; }
+.back-button { margin: 4px 0 8px -8px; min-height: 44px; font-size: 14px; }
+.seller-heading-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 10px; overflow-wrap: anywhere; }
+#search-seller-heading { font-size: 22px; }
+#search-seller-account { margin-top: 2px; }
 .switch { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; margin: 17px 0; padding: 3px; border-radius: 11px; background: #edf2ed; }
 .switch button, .tab-bar button { min-height: 44px; border: 0; background: transparent; color: var(--muted); }
 .switch button[aria-pressed="true"] { background: var(--surface); color: var(--green); border-radius: 9px; box-shadow: 0 1px 3px #172d251a; }
@@ -75,7 +99,38 @@ h2 { font-size: 19px; letter-spacing: -.025em; }
 .month { display: flex; align-items: center; justify-content: space-between; gap: 4px; margin-bottom: 5px; }
 .month strong { font-size: 18px; white-space: nowrap; }
 .month button { min-width: 36px; min-height: 44px; border: 0; background: none; font-weight: 700; }
-.month button:last-child { color: var(--green); padding-inline: 8px; }
+.month #today {
+  min-width: 0;
+  min-height: 34px;
+  margin-left: 4px;
+  padding: 0 14px;
+  border: 1px solid #b9cfc0;
+  border-radius: 999px;
+  background: var(--soft);
+  color: var(--green);
+  font-size: 14px;
+  box-shadow: 0 1px 2px #172d2514;
+}
+.month #today:active { background: #e1ece4; }
+.calendar-toggle {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  width: 100%;
+  min-height: 40px;
+  margin-top: 4px;
+  border: 0;
+  border-top: 1px solid var(--line);
+  background: transparent;
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 700;
+}
+.calendar-toggle .icon { width: 18px; height: 18px; transition: transform .2s ease; }
+.calendar-toggle[aria-expanded="false"] .icon { transform: rotate(180deg); }
+@media (prefers-reduced-motion: reduce) { .calendar-toggle .icon { transition: none; } }
+.day.other-month { color: #9aa8a0; }
 .grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); text-align: center; }
 .weekday { padding-bottom: 7px; color: var(--muted); font-size: 12px; }
 .day { min-width: 0; min-height: 45px; border: 0; border-radius: 9px; background: transparent; display: grid; place-content: center; gap: 3px; font-size: 14px; }
@@ -144,11 +199,23 @@ h2 { font-size: 19px; letter-spacing: -.025em; }
   min-height: var(--tab-height);
   place-content: center;
   justify-items: center;
-  gap: 3px;
+  gap: 2px;
   font-size: 12px;
+  color: #5f7068;
 }
-.tab-bar button[aria-current="page"] { color: var(--green); font-weight: 700; }
-#favorites-tab[aria-current="page"] .icon { fill: currentColor; }
+/* Pill behind the icon marks the current tab beyond a color change alone. */
+.tab-bar .icon {
+  box-sizing: content-box;
+  width: 22px;
+  height: 22px;
+  padding: 4px 18px;
+  border-radius: 999px;
+  transition: background-color .2s ease;
+}
+.tab-bar button[aria-current="page"] { color: var(--green); font-weight: 800; }
+.tab-bar button[aria-current="page"] .icon { background: #d6eadc; stroke-width: 2.2; }
+#home-tab[aria-current="page"] .icon, #favorites-tab[aria-current="page"] .icon { fill: currentColor; }
+@media (prefers-reduced-motion: reduce) { .tab-bar .icon { transition: none; } }
 dialog { color: inherit; background: var(--surface); border: 0; padding: 0; }
 dialog::backdrop { background: #61786b48; }
 .screen-dialog { position: fixed; inset: 0; margin: auto; max-width: 430px; max-height: none; width: 100%; height: 100%; }
@@ -210,11 +277,13 @@ body:has(.detail-dialog[open], .favorite-limit-dialog[open]) .app { padding-bloc
 .schedule div + div { border-top: 1px solid var(--line); }
 .schedule dt { color: var(--green); font-weight: 700; }
 .schedule dd { margin: 0; }
+a.action { text-decoration: none; }
 .action { display: grid; place-content: center; width: 100%; margin-top: 10px; min-height: 48px; padding: 8px; border-radius: 12px; font-weight: 700; }
 .primary { border: 0; background: var(--green); color: white; }
 .outline { background: var(--surface); }
 .text-button { min-height: 36px; padding: 4px 8px; border: 0; background: transparent; color: var(--green); font-size: 13px; font-weight: 700; }
 #detail-message { margin-top: 10px; }
+.detail-note { margin-top: 10px; padding: 11px 13px; border-radius: 12px; background: var(--soft); line-height: 1.5; word-break: keep-all; }
 .menu-drawer {
   position: fixed;
   inset: 0 max(0px, calc((100% - var(--app-width)) / 2)) 0 auto;

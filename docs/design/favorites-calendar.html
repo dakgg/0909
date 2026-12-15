@@ -17,29 +17,42 @@
       <section id="home" hidden>
         <h1 tabindex="-1">오늘의 공구</h1>
         <p id="today-label" class="muted"></p>
-        <div id="all-deals" class="cards product-list"></div>
+        <div id="home-categories" class="chips" role="group" aria-label="카테고리"></div>
+        <div id="home-groups"></div>
       </section>
       <section id="search-view" hidden>
         <h1 tabindex="-1">공구 검색</h1>
-        <label class="search">
-          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4 4"/></svg>
-          <input id="search" type="search" placeholder="상품명이나 브랜드로 검색" aria-label="상품명이나 브랜드로 검색">
-        </label>
-        <div id="filters" class="filters" role="group" aria-label="일정 필터">
-          <button class="pill" type="button" data-filter="all" aria-pressed="true">전체</button>
-          <button class="pill" type="button" data-filter="today-open" aria-pressed="false">오늘 오픈</button>
-          <button class="pill" type="button" data-filter="today-close" aria-pressed="false">오늘 마감</button>
-          <button class="pill" type="button" data-filter="active" aria-pressed="false">진행 중</button>
-          <button class="pill" type="button" data-filter="upcoming" aria-pressed="false">오픈 예정</button>
+        <div id="search-main">
+          <label class="search">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4 4"/></svg>
+            <input id="search" type="search" placeholder="상품, 브랜드, 셀러 검색" aria-label="상품, 브랜드, 셀러 검색">
+          </label>
+          <div id="filters" class="filters" role="group" aria-label="일정 필터">
+            <button class="pill" type="button" data-filter="all" aria-pressed="true">전체</button>
+            <button class="pill" type="button" data-filter="today-open" aria-pressed="false">오늘 오픈</button>
+            <button class="pill" type="button" data-filter="today-close" aria-pressed="false">오늘 마감</button>
+            <button class="pill" type="button" data-filter="active" aria-pressed="false">진행 중</button>
+            <button class="pill" type="button" data-filter="upcoming" aria-pressed="false">오픈 예정</button>
+          </div>
+          <div id="search-categories" class="chips" role="group" aria-label="카테고리"></div>
+          <section id="seller-results" aria-labelledby="seller-results-heading" hidden>
+            <h2 id="seller-results-heading">셀러</h2>
+            <div id="seller-result-list" class="cards"></div>
+          </section>
+          <h2 id="search-results">전체 공구</h2>
+          <div id="search-deals" class="cards product-list"></div>
         </div>
-        <select id="category" class="category" aria-label="카테고리">
-          <option value="">카테고리</option>
-          <option>주방</option>
-          <option>육아</option>
-          <option>식품</option>
-        </select>
-        <h2 id="search-results">전체 공구</h2>
-        <div id="search-deals" class="cards product-list"></div>
+        <section id="search-seller" aria-labelledby="search-seller-heading" hidden>
+          <button id="search-seller-back" class="text-button back-button" type="button">‹ 검색 결과</button>
+          <div class="seller-heading-row">
+            <div>
+              <h2 id="search-seller-heading" tabindex="-1"></h2>
+              <p id="search-seller-account" class="muted"></p>
+            </div>
+            <button id="search-seller-favorite" class="secondary seller-favorite-button" type="button" aria-pressed="false">셀러 찜</button>
+          </div>
+          <div id="search-seller-deals" class="cards product-list"></div>
+        </section>
       </section>
       <section id="favorites">
         <h1 id="favorites-heading" tabindex="-1">찜한 공구</h1>
@@ -71,6 +84,7 @@
               <span class="weekday">일</span><span class="weekday">월</span><span class="weekday">화</span><span class="weekday">수</span><span class="weekday">목</span><span class="weekday">금</span><span class="weekday">토</span>
             </div>
             <div id="month-grid" class="grid" aria-label="날짜"></div>
+            <button id="calendar-toggle" class="calendar-toggle" type="button" aria-controls="month-grid" aria-expanded="true"><span>한 주로 접기</span><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 15 6-6 6 6"/></svg></button>
           </div>
           <div class="legend muted">
             <span><i class="mark" aria-hidden="true"></i> 오픈</span>
@@ -111,7 +125,8 @@
         <div><dt>오픈</dt><dd id="detail-start"></dd></div>
         <div><dt>마감</dt><dd id="detail-end"></dd></div>
       </dl>
-      <button id="purchase" class="action primary" type="button">구매하러 가기</button>
+      <button id="purchase" class="action primary" type="button">구매하러 가기 ↗</button>
+      <p id="purchase-note" class="muted detail-note" hidden>상품 링크가 아직 등록되지 않았어요. 아래 인스타그램에서 구매 방법을 확인해 주세요.</p>
       <button id="instagram" class="action secondary outline" type="button">인스타그램에서 보기 ↗</button>
       <p id="detail-message" class="muted" role="status" hidden>예시 공구에는 실제 링크가 연결되어 있지 않아요.</p>
       <p id="detail-favorite-reward-feedback" class="detail-favorite-reward-feedback" role="status"></p>
@@ -153,14 +168,14 @@
         <h1 id="privacy-heading">개인정보 처리방침</h1>
         <div class="info-group"><h2>찜 목록 저장</h2><p class="muted">공구·셀러 찜 목록과 남은 추가 횟수는 사용 중인 브라우저나 앱에 저장됩니다. 사이트나 앱 데이터를 지우면 함께 삭제됩니다.</p></div>
         <div class="info-group"><h2>광고와 개인정보</h2><p class="muted">광고 제공 과정의 데이터 처리 방식은 광고 도입 시 실제 설정에 맞춰 안내합니다.</p></div>
-        <div class="info-group"><h2>개인정보 문의</h2><p class="muted">개인정보 처리와 관련된 문의는 서비스 문의 페이지를 참고해 주세요.</p></div>
+        <div class="info-group"><h2>개인정보 문의</h2><p class="muted">개인정보 처리와 관련된 문의는 igjg.official@gmail.com 으로 보내 주세요.</p></div>
         <button id="privacy-support" class="action secondary" type="button">문의 페이지 열기</button>
       </section>
       <section id="support" aria-label="문의" hidden>
         <h1 id="support-heading">문의</h1>
         <div class="info-group"><h2>공구 정보 정정·삭제 요청</h2><p class="muted">공구의 주소와 수정이 필요한 내용을 알려주세요. 구매, 배송, 환불은 해당 판매처에 문의해 주세요.</p></div>
-        <div class="info-group"><h2>개인정보 및 서비스 문의</h2><p class="muted">공식 문의처는 서비스 공개 시 안내합니다.</p></div>
-        <p class="action secondary">support@example.com (예시)</p>
+        <div class="info-group"><h2>개인정보 및 서비스 문의</h2><p class="muted">개인정보 처리와 서비스 이용에 관한 문의는 아래 이메일로 보내 주세요.</p></div>
+        <a class="action secondary" href="mailto:igjg.official@gmail.com">igjg.official@gmail.com</a>
       </section>
     </div>
   </dialog>

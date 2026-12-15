@@ -98,10 +98,20 @@ function optionalUrl(value) {
   return url.href;
 }
 
+// A bad profile link only drops the fallback button; it must not reject the whole catalog.
+function profileUrl(value) {
+  try {
+    return optionalUrl(value);
+  } catch {
+    return '';
+  }
+}
+
 function joinCatalog(tables) {
   const products = indexById(tables.products);
   const sellersById = indexById(tables.sellers.map((seller) => ({
     id: seller.id, name: seller.name, account: seller.instagram_handle.replace(/^@/, ''),
+    instagramUrl: profileUrl(seller.instagram_url),
   })));
   const rows = tables.deals
     ? [...indexById(tables.deals).values()].map((row) => ({ ...products.get(row.product_id), ...row }))
@@ -117,6 +127,8 @@ function joinCatalog(tables) {
       starts: start.date, startsTime: start.time, ends: end.date, endsTime: end.time,
       purchaseUrl: optionalUrl(row.purchase_url),
       instagramUrl: optionalUrl(row.instagram_post_url),
+      sellerInstagramUrl: seller.instagramUrl
+        || (/^[\w.]+$/.test(seller.account) ? `https://www.instagram.com/${seller.account}/` : ''),
     };
   });
   return { deals, sellers: [...sellersById.values()] };

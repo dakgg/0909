@@ -1,6 +1,6 @@
 export const sellerRewardAdds = 3;
 
-export function mountSellerFavorites({ live, dealRow, empty, requestReward }) {
+export function mountSellerFavorites({ live, dealRow, empty, requestReward, onChange }) {
   const byId = (id) => document.getElementById(id);
   const detailButton = byId('detail-seller-favorite');
   const storageKey = live ? 'gonggumoah-favorite-sellers' : 'gonggumoah-preview-favorite-sellers';
@@ -127,6 +127,7 @@ export function mountSellerFavorites({ live, dealRow, empty, requestReward }) {
       byId('saved-sellers').replaceChildren(...(rows.length ? rows : [empty('찜한 셀러가 없어요. 공구 상세에서 셀러를 찜할 수 있어요.')]));
     }
     updateDetail();
+    onChange?.();
   }
 
   function closeDeals() {
@@ -184,7 +185,11 @@ export function mountSellerFavorites({ live, dealRow, empty, requestReward }) {
     if (focused?.id && !focused.isConnected) byId(focused.id)?.focus({ preventScroll: true });
   });
 
-  return { setCatalog, render, closeDeals, canPersist: () => canPersist, awardSlots, setDetail(deal) {
+  return { setCatalog, render, closeDeals, canPersist: () => canPersist, awardSlots, toggle,
+    sellers: () => [...catalog.values()],
+    seller: (id) => catalog.get(id),
+    isSaved: (id) => favorites.has(id),
+    setDetail(deal) {
     detailSellerId = deal?.sellerId;
     updateDetail();
   } };

@@ -123,13 +123,27 @@ export function mountFavoritesCalendar({ live = false, home = false, showFavorit
 
   let selected = today;
   let month = today.slice(0, 7);
+  const calendarCollapsedKey = 'gonggumoah-calendar-collapsed';
+  let calendarCollapsed = false;
+  try {
+    calendarCollapsed = localStorage.getItem(calendarCollapsedKey) === '1';
+  } catch {
+    // Without storage the calendar simply opens expanded.
+  }
   let filter = 'all';
+  let searchCategory = '';
+  let homeCategory = '';
+  let searchSellerId;
+  let searchScroll = 0;
+  const expandedGroups = new Set();
+  const homePreviewCount = 5;
   let currentDetail;
   const infoHistory = [];
   const favoriteDeals = () => deals.filter(({ id }) => favorites.has(id));
   const sellerFavorites = mountSellerFavorites({
     live, dealRow: row, empty,
     requestReward: (id, trigger) => showFavoriteLimit(id, trigger, 'seller'),
+    onChange: () => renderSearch(),
   });
   sellerFavorites.setCatalog(deals);
   restoreFavorites();
@@ -269,8 +283,17 @@ export function mountFavoritesCalendar({ live = false, home = false, showFavorit
     return deal.account ? `@${deal.account}` : deal.seller;
   }
 
+  // Live deals fall back to the seller profile when the sheet has no post link.
+  const instagramLink = (deal) => deal.instagramUrl || (live ? deal.sellerInstagramUrl : '') || '';
+
   function renderDetailScheduleState(deal) {
-    byId('purchase').hidden = !matchesSchedule.active(deal) || (live && !deal.purchaseUrl);
+    const purchase = byId('purchase');
+    const hasLink = !live || Boolean(deal.purchaseUrl);
+    const active = matchesSchedule.active(deal);
+    purchase.hidden = !hasLink;
+    purchase.className = `action ${active ? 'primary' : 'secondary outline'}`;
+    purchase.textContent = active ? '구매하러 가기 ↗' : startsLater(deal) ? '상품 미리 보기 ↗' : '상품 페이지 보기 ↗';
+    byId('purchase-note').hidden = hasLink;
     setStatus(byId('detail-status'), deal);
   }
 
@@ -282,7 +305,10 @@ export function mountFavoritesCalendar({ live = false, home = false, showFavorit
     byId('detail-start').textContent = formatSchedule(deal.starts, deal.startsTime, true) || '일정 미정';
     byId('detail-end').textContent = formatSchedule(deal.ends, deal.endsTime, true) || '일정 미정';
     renderDetailScheduleState(deal);
-    byId('instagram').hidden = live && !deal.instagramUrl;
+    const instagram = byId('instagram');
+    instagram.hidden = live && !instagramLink(deal);
+    instagram.textContent = deal.instagramUrl || !live ? '인스타그램 공구 게시물 보기 ↗'
+      : `${deal.account ? `@${deal.account}` : '셀러'} 인스타그램 보기 ↗`;
     byId('detail-message').hidden = true;
     updateHeart(byId('detail-heart'), deal);
   }
@@ -359,21 +385,41 @@ export function mountFavoritesCalendar({ live = false, home = false, showFavorit
     return message;
   }
 
+  // Collapsed shows only the week holding the selected date; arrows then move by week.
+  function calendarKeys() {
+    if (calendarCollapsed) {
+      const sunday = offsetDate(selected, -dateFromKey(selected).getUTCDay());
+      return Array.from({ length: 7 }, (_, i) => offsetDate(sunday, i));
+    }
+    const first = dateFromKey(`${month}-01`);
+    const last = new Date(first);
+    last.setUTCMonth(last.getUTCMonth() + 1, 0);
+    return [
+      ...Array(first.getUTCDay()).fill(null),
+      ...Array.from({ length: last.getUTCDate() }, (_, i) => `${month}-${String(i + 1).padStart(2, '0')}`),
+    ];
+  }
+
   function renderMonth(saved) {
     const first = dateFromKey(`${month}-01`);
-    const nextMonth = new Date(first);
-    nextMonth.setUTCMonth(nextMonth.getUTCMonth() + 1, 0);
     byId('month-label').textContent = `${first.getUTCFullYear()}년 ${first.getUTCMonth() + 1}월`;
+    const toggle = byId('calendar-toggle');
+    toggle.setAttribute('aria-expanded', String(!calendarCollapsed));
+    toggle.querySelector('span').textContent = calendarCollapsed ? '한 달 펼쳐 보기' : '한 주로 접기';
+    byId('previous').setAttribute('aria-label', calendarCollapsed ? '이전 주' : '이전 달');
+    byId('next').setAttribute('aria-label', calendarCollapsed ? '다음 주' : '다음 달');
     const days = document.createDocumentFragment();
-    for (let i = 0; i < first.getUTCDay(); i++) days.append(document.createElement('span'));
-    for (let i = 1; i <= nextMonth.getUTCDate(); i++) {
-      const key = `${month}-${String(i).padStart(2, '0')}`;
+    for (const key of calendarKeys()) {
+      if (!key) {
+        days.append(document.createElement('span'));
+        continue;
+      }
       const events = saved.flatMap((deal) => eventLabels(deal, key));
       const open = events.filter((event) => event === '오픈').length;
       const close = events.length - open;
       const button = document.createElement('button');
       button.type = 'button';
-      button.className = 'day';
+      button.className = key.startsWith(month) ? 'day' : 'day other-month';
       button.id = `day-${key}`;
       button.setAttribute('aria-label', `${labelDate.format(dateFromKey(key))}, 오픈 ${open}건, 마감 ${close}건`);
       button.setAttribute('aria-pressed', String(key === selected));
@@ -387,9 +433,10 @@ export function mountFavoritesCalendar({ live = false, home = false, showFavorit
         mark.setAttribute('aria-hidden', 'true');
         marks.append(mark);
       }
-      button.append(String(i), marks);
+      button.append(String(Number(key.slice(8))), marks);
       button.addEventListener('click', () => {
         selected = key;
+        month = key.slice(0, 7);
         renderCalendar(favoriteDeals());
         byId(`day-${key}`).focus();
       });
@@ -408,9 +455,180 @@ export function mountFavoritesCalendar({ live = false, home = false, showFavorit
 
   function resetFilters() {
     byId('search').value = '';
-    byId('category').value = '';
+    searchCategory = '';
     selectFilter('all');
     byId('filters').querySelector('[data-filter="all"]').focus();
+  }
+
+  // Most common categories first so the chips people need fit without scrolling.
+  function categoryChoices(list) {
+    const counts = new Map();
+    for (const { category } of list) if (category) counts.set(category, (counts.get(category) ?? 0) + 1);
+    return [...counts].sort(([a, x], [b, y]) => (a === '기타') - (b === '기타') || y - x || a.localeCompare(b, 'ko'))
+      .map(([category]) => category);
+  }
+
+  function renderChips(container, choices, current, onSelect) {
+    const focusedId = container.contains(document.activeElement) ? document.activeElement.id : undefined;
+    const chips = ['', ...choices].map((choice) => {
+      const chip = document.createElement('button');
+      chip.type = 'button';
+      chip.className = 'pill';
+      chip.id = `${container.id}-${choice || 'all'}`;
+      chip.textContent = choice || '전체';
+      chip.setAttribute('aria-pressed', String(choice === current));
+      chip.addEventListener('click', () => {
+        onSelect(choice);
+        byId(chip.id)?.focus({ preventScroll: true });
+      });
+      return chip;
+    });
+    container.replaceChildren(...chips);
+    if (focusedId) byId(focusedId)?.focus({ preventScroll: true });
+  }
+
+  const endKey = (deal) => `${deal.ends ?? '9999-12-31'}T${deal.endsTime || '23:59'}`;
+  const startKey = (deal) => `${deal.starts ?? '9999-12-31'}T${deal.startsTime || '00:00'}`;
+  const byEnd = (a, b) => endKey(a).localeCompare(endKey(b));
+  const homeGroups = [
+    // A deal opening later today belongs to 오픈 예정 until it opens, even if it also closes today.
+    { key: 'today-close', title: '오늘 마감', match: (deal) => matchesSchedule['today-close'](deal) && !startsLater(deal), sort: byEnd },
+    { key: 'active', title: '진행 중', match: matchesSchedule.active, sort: byEnd },
+    { key: 'upcoming', title: '오픈 예정', match: matchesSchedule.upcoming, sort: (a, b) => startKey(a).localeCompare(startKey(b)) },
+    { key: 'unknown', title: '일정 미정', match: () => true, sort: (a, b) => a.name.localeCompare(b.name, 'ko') },
+  ];
+
+  function renderHome() {
+    const current = deals.filter((deal) => !hasEnded(deal));
+    const choices = categoryChoices(current);
+    if (!choices.includes(homeCategory)) homeCategory = '';
+    renderChips(byId('home-categories'), choices, homeCategory, (choice) => {
+      homeCategory = choice;
+      expandedGroups.clear();
+      renderHome();
+    });
+
+    const buckets = new Map(homeGroups.map(({ key }) => [key, []]));
+    for (const deal of current) {
+      if (homeCategory && deal.category !== homeCategory) continue;
+      buckets.get(homeGroups.find(({ match }) => match(deal)).key).push(deal);
+    }
+    const sections = homeGroups.filter(({ key }) => buckets.get(key).length).map(({ key, title, sort }) => {
+      const items = buckets.get(key).sort(sort);
+      const expanded = expandedGroups.has(key);
+      const section = document.createElement('section');
+      section.className = 'home-group';
+      section.dataset.group = key;
+      section.setAttribute('aria-labelledby', `home-group-${key}`);
+      const heading = document.createElement('h2');
+      heading.id = `home-group-${key}`;
+      const count = document.createElement('span');
+      count.className = 'count';
+      count.textContent = `${items.length}건`;
+      heading.append(title, count);
+      const list = document.createElement('div');
+      list.className = 'cards product-list';
+      list.append(...(expanded ? items : items.slice(0, homePreviewCount)).map((deal) => row(deal, 'all')));
+      section.append(heading, list);
+      if (items.length > homePreviewCount) {
+        const more = document.createElement('button');
+        more.type = 'button';
+        more.className = 'secondary more-button';
+        more.id = `home-more-${key}`;
+        more.setAttribute('aria-expanded', String(expanded));
+        more.textContent = expanded ? '접기' : `${title} ${items.length}건 모두 보기`;
+        more.addEventListener('click', () => {
+          if (expanded) expandedGroups.delete(key);
+          else expandedGroups.add(key);
+          renderHome();
+          const next = byId(more.id);
+          next?.focus({ preventScroll: !expanded });
+          if (expanded) byId(heading.id)?.scrollIntoView({ block: 'nearest' });
+        });
+        section.append(more);
+      }
+      return section;
+    });
+    byId('home-groups').replaceChildren(...(sections.length ? sections
+      : [homeCategory
+        ? emptyWithAction(`${homeCategory} 공구가 지금은 없어요.`, '전체 카테고리 보기', () => {
+          homeCategory = '';
+          renderHome();
+          byId('home-categories-all')?.focus();
+        })
+        : empty('진행 중이거나 예정된 공구가 없어요.')]));
+  }
+
+  const normalizeQuery = (value) => value.trim().toLocaleLowerCase('ko');
+  const sellerText = (seller) => `${seller.name} ${seller.account ?? ''} @${seller.account ?? ''}`.toLocaleLowerCase('ko');
+
+  function sellerFavoriteButton(seller, id) {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.id = id;
+    button.className = 'secondary seller-favorite-button';
+    updateSellerFavoriteButton(button, seller);
+    button.addEventListener('click', async () => {
+      await sellerFavorites.toggle(seller.id, button);
+      byId(id)?.focus({ preventScroll: true });
+    });
+    return button;
+  }
+
+  function updateSellerFavoriteButton(button, seller) {
+    const saved = sellerFavorites.isSaved(seller.id);
+    button.textContent = saved ? '찜 해제' : '셀러 찜';
+    button.setAttribute('aria-label', `${seller.name} 셀러 ${saved ? '찜 해제' : '찜하기'}`);
+    button.setAttribute('aria-pressed', String(saved));
+  }
+
+  function sellerResult(seller) {
+    const item = document.createElement('article');
+    item.className = 'row seller-row';
+    const profile = document.createElement('button');
+    profile.type = 'button';
+    profile.className = 'details';
+    profile.id = `search-seller-${seller.id}`;
+    const name = document.createElement('b');
+    name.textContent = seller.name;
+    const meta = document.createElement('span');
+    meta.className = 'meta';
+    const open = deals.filter((deal) => deal.sellerId === seller.id && !hasEnded(deal)).length;
+    meta.textContent = [seller.account && `@${seller.account}`, open ? `진행·예정 공구 ${open}건` : '진행 중인 공구 없음']
+      .filter(Boolean).join(' · ');
+    profile.append(name, meta);
+    profile.addEventListener('click', () => showSearchSeller(seller.id));
+    item.append(profile, sellerFavoriteButton(seller, `search-seller-favorite-${seller.id}`));
+    return item;
+  }
+
+  function showSearchSeller(id) {
+    searchScroll = window.scrollY;
+    searchSellerId = id;
+    renderSearch();
+    window.scrollTo(0, 0);
+    byId('search-seller-heading').focus({ preventScroll: true });
+  }
+
+  function closeSearchSeller() {
+    if (byId('search-view').hidden || !searchSellerId) return false;
+    const id = searchSellerId;
+    searchSellerId = undefined;
+    renderSearch();
+    window.scrollTo(0, searchScroll);
+    (byId(`search-seller-${id}`) ?? byId('search')).focus({ preventScroll: true });
+    return true;
+  }
+
+  function renderSearchSeller(seller) {
+    byId('search-seller-heading').textContent = seller.name;
+    byId('search-seller-account').textContent = seller.account ? `@${seller.account}` : '';
+    updateSellerFavoriteButton(byId('search-seller-favorite'), seller);
+    const own = deals.filter((deal) => deal.sellerId === seller.id)
+      .sort((a, b) => hasEnded(a) - hasEnded(b) || byEnd(a, b));
+    byId('search-seller-deals').replaceChildren(...(own.length
+      ? own.map((deal) => row(deal, 'seller-page'))
+      : [empty('이 셀러의 공구가 아직 없어요.')]));
   }
 
   function selectFilter(next) {
@@ -433,13 +651,30 @@ export function mountFavoritesCalendar({ live = false, home = false, showFavorit
   }
 
   function renderSearch() {
-    const query = byId('search').value.trim().toLocaleLowerCase('ko');
-    const category = byId('category').value;
+    const seller = searchSellerId && sellerFavorites.seller(searchSellerId);
+    if (!seller) searchSellerId = undefined;
+    byId('search-main').hidden = Boolean(seller);
+    byId('search-seller').hidden = !seller;
+    if (seller) renderSearchSeller(seller);
+
+    const choices = categoryChoices(deals);
+    if (!choices.includes(searchCategory)) searchCategory = '';
+    renderChips(byId('search-categories'), choices, searchCategory, (choice) => {
+      searchCategory = choice;
+      renderSearch();
+    });
+
+    const query = normalizeQuery(byId('search').value);
+    const sellers = query ? sellerFavorites.sellers().filter((item) => sellerText(item).includes(query)).slice(0, 10) : [];
+    byId('seller-results').hidden = !sellers.length;
+    byId('seller-result-list').replaceChildren(...sellers.map(sellerResult));
+
+    const category = searchCategory;
     const matching = deals.filter((deal) => matchesSchedule[filter](deal)
       && (!category || deal.category === category)
-      && `${deal.name} ${deal.brand ?? ''} ${deal.seller} ${deal.account}`.toLocaleLowerCase('ko').includes(query));
+      && `${deal.name} ${deal.brand ?? ''} ${deal.category ?? ''} ${deal.seller} ${deal.account ?? ''} @${deal.account ?? ''}`.toLocaleLowerCase('ko').includes(query));
     const filtered = query || category || filter !== 'all';
-    byId('search-results').textContent = filtered ? '검색 결과' : '전체 공구';
+    byId('search-results').textContent = filtered ? `공구 ${matching.length}건` : '전체 공구';
     const rows = matching.map((deal) => row(deal, 'search'));
     if (!rows.length) rows.push(filtered
       ? emptyWithAction('조건에 맞는 공구가 없어요.', '필터 초기화', resetFilters)
@@ -450,8 +685,7 @@ export function mountFavoritesCalendar({ live = false, home = false, showFavorit
   function render() {
     const saved = favoriteDeals();
     byId('favorite-count').textContent = `찜한 공구 ${saved.length}개 · 남은 찜 추가 ${favoriteAddsRemaining}회${canPersist ? '' : ' · 이 브라우저에 저장할 수 없어요'}`;
-    const homeRows = deals.map((deal) => row(deal, 'all'));
-    byId('all-deals').replaceChildren(...(homeRows.length ? homeRows : [empty('표시할 공구가 없어요.')]));
+    renderHome();
     renderSearch();
     const rows = saved.length ? saved.map((deal) => row(deal, 'list')) : [emptyWithAction('찜한 공구가 없어요.', '공구 둘러보기', () => showSection('home'))];
     byId('list').replaceChildren(...rows);
@@ -532,6 +766,12 @@ export function mountFavoritesCalendar({ live = false, home = false, showFavorit
   }
 
   function moveMonth(amount) {
+    if (calendarCollapsed) {
+      selected = offsetDate(selected, amount * 7);
+      month = selected.slice(0, 7);
+      renderCalendar(favoriteDeals());
+      return;
+    }
     const date = dateFromKey(`${month}-01`);
     date.setUTCMonth(date.getUTCMonth() + amount);
     selected = dateKey(date);
@@ -575,6 +815,15 @@ export function mountFavoritesCalendar({ live = false, home = false, showFavorit
   byId('list-button').addEventListener('click', () => showView('list'));
   byId('calendar-button').addEventListener('click', () => showView('calendar'));
   byId('seller-view-button').addEventListener('click', () => showView('seller'));
+  byId('calendar-toggle').addEventListener('click', () => {
+    calendarCollapsed = !calendarCollapsed;
+    try {
+      localStorage.setItem(calendarCollapsedKey, calendarCollapsed ? '1' : '0');
+    } catch {
+      // The choice still applies to this screen.
+    }
+    renderCalendar(favoriteDeals());
+  });
   byId('previous').addEventListener('click', () => moveMonth(-1));
   byId('next').addEventListener('click', () => moveMonth(1));
   byId('today').addEventListener('click', () => {
@@ -583,7 +832,12 @@ export function mountFavoritesCalendar({ live = false, home = false, showFavorit
     renderCalendar(favoriteDeals());
   });
   byId('search').addEventListener('input', renderSearch);
-  byId('category').addEventListener('change', renderSearch);
+  byId('search-seller-back').addEventListener('click', closeSearchSeller);
+  byId('search-seller-favorite').addEventListener('click', async () => {
+    if (!searchSellerId) return;
+    await sellerFavorites.toggle(searchSellerId, byId('search-seller-favorite'));
+    byId('search-seller-favorite').focus({ preventScroll: true });
+  });
   for (const button of byId('filters').children) {
     button.addEventListener('click', () => selectFilter(button.dataset.filter));
   }
@@ -621,13 +875,13 @@ export function mountFavoritesCalendar({ live = false, home = false, showFavorit
     byId('detail-favorite-reward-feedback').textContent = '';
     releaseListHeight();
   });
-  for (const [id, field] of [['purchase', 'purchaseUrl'], ['instagram', 'instagramUrl']]) {
+  for (const [id, link] of [['purchase', (deal) => deal.purchaseUrl], ['instagram', instagramLink]]) {
     byId(id).addEventListener('click', () => {
       if (id === 'purchase') {
         refreshClock();
         if (byId(id).hidden) return;
       }
-      const url = currentDetail?.[field];
+      const url = currentDetail && link(currentDetail);
       if (url) window.open(url, '_blank', 'noopener');
       else byId('detail-message').hidden = false;
     });
@@ -672,7 +926,7 @@ export function mountFavoritesCalendar({ live = false, home = false, showFavorit
     }
     const dialog = document.querySelector('#info[open], #detail[open], #service-menu[open]');
     if (!dialog) {
-      if (sellerFavorites.closeDeals()) event.preventDefault();
+      if (sellerFavorites.closeDeals() || closeSearchSeller()) event.preventDefault();
       return;
     }
     event.preventDefault();
@@ -705,12 +959,6 @@ export function mountFavoritesCalendar({ live = false, home = false, showFavorit
     deals = loaded.map((deal) => ({ ...deal, id: currentDealId(deal.id) }));
     sellerFavorites.setCatalog(deals, sellers);
     restoreFavorites();
-    const category = byId('category');
-    const lastCategory = category.value;
-    const choices = [...new Set(deals.map((deal) => deal.category).filter(Boolean))]
-      .sort((a, b) => a.localeCompare(b, 'ko'));
-    category.replaceChildren(new Option('카테고리', ''), ...choices.map((choice) => new Option(choice, choice)));
-    if (choices.includes(lastCategory)) category.value = lastCategory;
     render();
     if (currentDetail) {
       const updated = deals.find((deal) => deal.id === currentDetail.id);
