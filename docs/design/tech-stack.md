@@ -102,7 +102,7 @@ Google Sheets API를 사용하는 데스크톱 앱 OAuth 클라이언트 파일�
 ./scripts/sync-sheets.sh
 ```
 
-동기화에 필요한 원본 탭은 `products`와 `sellers`다. `products`의 상품 정보와 공구 일정·링크를 배포용 `data/products.csv`와 `data/deals.csv`로 나누고, `sellers`에서 `data/sellers.csv`를 가져온다. 원본 탭의 헤더와 고정 ID, 각 공구에 연결된 셀러를 검증한 뒤 내용이 바뀐 배포 파일을 교체한다. 필수 탭이 비었거나 검증이 실패하면 기존 CSV로 서비스를 유지한다. 시트 ID와 인증 정보가 들어 있는 `env/`는 로컬에 보관한다. GitHub Actions에서 시트까지 자동으로 읽으려면 비대화형 인증이 필요하다.
+동기화에 필요한 원본 탭은 `products`와 `sellers`다. `products`의 상품 정보와 공구 일정·링크를 배포용 `data/products.csv`와 `data/deals.csv`로 나누고, `sellers`에서 `data/sellers.csv`를 가져온다. 원본 탭의 헤더와 고정 ID, 각 공구에 연결된 셀러를 검증한다. 검증을 통과하면 `data/` 바로 아래의 기존 `.csv` 파일을 백업하고 삭제한 뒤 새 배포 CSV 세 개를 넣는다. 필수 탭이 비었거나 검증이 실패하면 기존 CSV를 사용한다. 교체 도중 오류가 발생하면 백업을 복원한다. 시트 ID와 인증 정보가 들어 있는 `env/`는 로컬에 보관한다. GitHub Actions에서 시트까지 자동으로 읽으려면 비대화형 인증이 필요하다.
 
 ### 웹 데이터 패키징
 
