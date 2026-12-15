@@ -16,7 +16,7 @@
 | --- | --- | --- |
 | 웹 | Next.js 16 App Router, React 19, JavaScript, CSS | 정적 홈페이지와 화면 로직을 제공한다. 홈·검색·찜은 하단 탭으로 이동하고, 필터·상세·캘린더는 브라우저에서 동작한다. |
 | 개발·빌드 | Node.js 24 LTS, npm, .NET 9 | `npm ci`로 설치하고 `npm run build`로 웹을 빌드한다. .NET 9 호환 SDK와 런타임에서 시트 동기화·데이터 패키징 도구를 실행한다. |
-| 공구 원본 | Google Sheets, SheetLoader, Git | 운영 스프레드시트 하나의 `deals`, `products`, `sellers` 탭을 `data/`의 CSV 세 개로 읽는다. 소스 CSV 변경은 Git으로 추적한다. |
+| 공구 원본 | Google Sheets, SheetLoader, Git | 운영 스프레드시트의 `products`, `sellers`를 읽고 앱의 배포 형식인 CSV 세 개로 변환한다. 소스 CSV 변경은 Git으로 추적한다. |
 | 데이터 패키징 | SheetEncryptor, SHA-256 | CSV를 `.dat`로 암호화하고 패키지와 파일별 해시를 `version.txt`에 기록한다. |
 | 브라우저 데이터 | `@noble/ciphers`, `@noble/hashes`, `csv-parse`, `fflate` | 패키지의 AES 복호화와 파일 해시 검증을 수행하고, CSV를 읽어 고정 ID로 상품과 셀러를 연결한다. `DecompressionStream`이 없는 WebView에서는 `fflate`로 gzip을 해제한다. |
 | 브라우저 저장 | `localStorage` | 공구와 셀러의 찜 목록 및 남은 추가 횟수를 각 유형의 키에 저장한다. 마지막으로 검증된 CDN 패키지는 별도 키에 저장한다. |
@@ -77,6 +77,8 @@ python3 -m http.server 8001 --directory out
 
 ## CDN 데이터 갱신
 
+Cloudflare R2는 `version.txt`와 정적 공구 데이터 `.dat`를 제공한다. iOS와 Android 앱은 Capacitor에 포함된 Next.js 화면을 실행하고, 운영 R2 주소에서 데이터만 갱신한다. 운영 버킷은 서비스에서 관리하는 도메인을 연결한다. [Cloudflare 공개 버킷](https://developers.cloudflare.com/r2/buckets/public-buckets/)
+
 1. 웹 빌드 환경의 `GONGGUMOAH_CDN_VERSION_URL`에 공개 `version.txt` 주소를 지정한다. 로컬 검증 단계에서는 이 값을 비워 둔다.
 2. CDN에 `<패키지 해시>/` 폴더와 파일을 먼저 올리고, 최신 `version.txt`를 마지막에 게시한다. 웹과 CDN 출처가 다르면 CDN에서 웹 출처의 읽기 요청을 허용한다.
 3. 웹앱은 `version.txt`를 읽고 빌드 데이터 및 브라우저 캐시의 파일별 해시를 비교한다. 해시가 달라진 `.dat`만 내려받아 SHA-256을 확인한다.
@@ -100,7 +102,7 @@ Google Sheets API를 사용하는 데스크톱 앱 OAuth 클라이언트 파일�
 ./scripts/sync-sheets.sh
 ```
 
-CSV는 `data/deals.csv`, `data/products.csv`, `data/sellers.csv`에 보관하고 Git으로 관리한다. SheetLoader가 내보내기를 마치면 내용이 바뀐 CSV를 교체한다. 데이터 행이 비어 있는 탭의 기존 CSV는 제거한다. 시트 ID와 인증 정보가 들어 있는 `env/`는 로컬에 보관한다. GitHub Actions에서 시트까지 자동으로 읽으려면 비대화형 인증을 먼저 정한다.
+`products` 탭에서 상품 정보와 공구 일정·링크를 한 행으로 읽고 `data/deals.csv`와 `data/products.csv`로 나눈다. `data/sellers.csv`도 같은 동기화에서 가져온다. 세 CSV의 헤더, 고정 ID와 상품·셀러 참조를 검증한 뒤 내용이 바뀐 파일을 교체한다. 필수 탭이 비었거나 검증이 실패하면 기존 CSV로 서비스를 유지한다. 이전처럼 상품과 공구가 별도 탭으로 있는 시트도 읽을 수 있다. 시트 ID와 인증 정보가 들어 있는 `env/`는 로컬에 보관한다. GitHub Actions에서 시트까지 자동으로 읽으려면 비대화형 인증이 필요하다.
 
 ### 웹 데이터 패키징
 
@@ -116,11 +118,12 @@ CSV는 `data/deals.csv`, `data/products.csv`, `data/sellers.csv`에 보관하고
 
 | 탭 | 행의 단위 | 필드 |
 | --- | --- | --- |
-| `deals` | 셀러가 여는 공구 한 건 | `id`, `product_id`, `seller_id`, `instagram_post_url`, `purchase_url`, `starts_at`, `ends_at` |
-| `products` | 상품 한 개 | `id`, `name`, `brand`, `category` |
+| `products` | 셀러가 여는 상품별 공구 한 건 | `id`, `name`, `brand`, `category`, `seller_id`, `instagram_post_url`, `purchase_url`, `starts_at`, `ends_at` |
 | `sellers` | 셀러 한 명 또는 판매처 한 곳 | `id`, `name`, `instagram_handle`, `instagram_url` |
 
-각 탭의 첫 행은 헤더이고 둘째 행은 SheetLoader 타입이다. 데이터는 3행부터 입력한다. 각 탭의 `id`는 1부터 시작하는 고정 정수(`int`)다. 새 행에는 해당 탭에서 마지막으로 발급한 ID에 1을 더해 입력하고, 정렬이나 삭제 후에도 기존 ID를 바꾸거나 재사용하지 않는다. `deals.product_id`는 `products.id`를, `deals.seller_id`는 `sellers.id`를 참조한다. 셀러 한 곳이 상품 여러 개를 판매할 때는 공구를 상품별 행으로 등록하고 각 행에 같은 `seller_id`를 입력한다. 오픈·마감 일정은 한국 시간 기준 `yyyy-mm-dd hh:mm`으로 가져온다.
+각 탭의 첫 행은 헤더이고 둘째 행은 SheetLoader 타입이다. 데이터는 3행부터 입력한다. `id`와 `seller_id`는 양의 정수(`int`)이고 나머지 열은 `string`이다. 새 행에는 해당 탭에서 마지막으로 발급한 ID에 1을 더해 입력하고, 정렬이나 삭제 후에도 기존 ID를 바꾸거나 재사용하지 않는다. 같은 상품을 다시 공구하면 새 ID로 등록한다. 셀러 한 곳이 여러 공구를 열 때는 각 행에 같은 `seller_id`를 입력한다. 오픈·마감 일정은 한국 시간 기준 `yyyy-mm-dd` 또는 `yyyy-mm-dd hh:mm`으로 기록한다.
+
+동기화할 때 `products.id`는 배포 CSV의 공구 ID와 상품 ID가 된다. 통합 전 공구 ID를 사용하므로 기존 찜이 같은 공구에 연결된다. 통합 전 `deals` 탭은 `#deals` 이름으로 숨겨 보관한다. SheetLoader는 `#`로 시작하는 탭을 건너뛴다.
 
 ### 앱 버전과 공구 데이터 갱신
 

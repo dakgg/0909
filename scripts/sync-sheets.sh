@@ -33,14 +33,11 @@ if ! export_log="$(SHEET_CONFIG_DIR="$config_dir" "$root/SheetLoader/run.sh" --o
   exit 1
 fi
 
+node "$root/scripts/prepare-sheet-csv.mjs" "$staging_dir"
+
 for file in deals.csv products.csv sellers.csv; do
-  if [[ -f "$staging_dir/$file" ]]; then
-    if ! cmp -s "$staging_dir/$file" "$output_root/$file"; then
-      mv -f -- "$staging_dir/$file" "$output_root/$file"
-    fi
-  else
-    # SheetLoader omits files for tabs with no data rows.
-    rm -f -- "$output_root/$file"
+  if ! cmp -s "$staging_dir/$file" "$output_root/$file"; then
+    mv -f -- "$staging_dir/$file" "$output_root/$file"
   fi
 done
 printf 'SheetLoader export: %s\n' "$output_root"
