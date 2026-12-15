@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
     inputs:
       admob_test:
-        description: Build an iPhone simulator app with Google's AdMob demo banner
+        description: Build an iPhone simulator app with Google demo banner and rewarded ads
         type: boolean
         default: false
   push:
@@ -15,6 +15,7 @@ on:
       - 'web/**'
       - 'data/*.csv'
       - 'docs/design/favorites-calendar.*'
+      - 'docs/design/favorite-sellers.mjs'
       - 'docs/design/retention-analytics.js'
       - 'docs/design/app-icon/**'
       - 'ios/**'

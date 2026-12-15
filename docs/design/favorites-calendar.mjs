@@ -1,3 +1,5 @@
+import { mountSellerFavorites, sellerRewardAdds } from './favorite-sellers.mjs';
+
 // Keep saved favorites from the catalog before the sheet switched to integer IDs.
 const legacyDealIds = new Map([
   ['d-20261208-wingpla-7942qwer', '1'],
@@ -14,11 +16,18 @@ const legacyDealIds = new Map([
 ]);
 
 const currentDealId = (id) => legacyDealIds.get(id) ?? id;
+const baseFavoriteAdds = 10;
+const rewardFavoriteAdds = 5;
 
-export function mountFavoritesCalendar({ live = false, home = false } = {}) {
+export function mountFavoritesCalendar({ live = false, home = false, showFavoriteReward, rewardPreview = false } = {}) {
   const byId = (id) => document.getElementById(id);
   const app = document.querySelector('.app');
   const detailDialog = byId('detail');
+  const favoriteLimitDialog = byId('favorite-limit');
+  const favoriteRewardButton = byId('favorite-watch-ad');
+  const favoriteLimitClose = byId('favorite-limit-close');
+  const rewardDemo = !live && rewardPreview;
+  const watchFavoriteReward = rewardDemo ? async () => true : showFavoriteReward;
   const tabs = document.querySelectorAll('.tab-bar button');
   const analytics = window.gonggumoahAnalytics;
   const koreaClock = new Intl.DateTimeFormat('sv-SE', {
@@ -50,7 +59,7 @@ export function mountFavoritesCalendar({ live = false, home = false } = {}) {
     ['sample-04', '제주 노지 감귤 3kg', '샘플 마켓', 'jeju.harvest', '식품', 0, 0],
     ['sample-05', '어린이 그림책 5권 세트', '샘플 북스', 'sample.books', '육아', null, 4],
   ].map(([id, name, seller, account, category, from, to]) => ({
-    id, name, seller, account, category,
+    id, name, sellerId: account, seller, account, category,
     startsTime: '10:00',
     endsTime: '23:59',
     starts: from === null ? null : offsetDate(today, from),
@@ -66,53 +75,180 @@ export function mountFavoritesCalendar({ live = false, home = false } = {}) {
     upcoming: startsLater,
   };
   const statusLabels = { 'today-open': '오늘 오픈', 'today-close': '오늘 마감', upcoming: '오픈 예정', active: '진행 중', ended: '마감', unknown: '일정 미정' };
-  const storageKey = live ? 'gonggumoah-favorites' : 'gonggumoah-calendar-preview-favorites';
+  const storageKey = live ? 'gonggumoah-favorites'
+    : rewardDemo ? 'gonggumoah-calendar-preview-reward-favorites' : 'gonggumoah-calendar-preview-favorites';
+  const defaultFavorites = live || rewardDemo ? [] : deals.slice(0, 3).map(({ id }) => id);
+  const defaultRemaining = rewardDemo ? 0 : baseFavoriteAdds - defaultFavorites.length;
+  let favorites = new Set(defaultFavorites);
+  let favoriteAddsRemaining = defaultRemaining;
   let canPersist = true;
-  function initialFavorites() {
+  let favoritesUnsaved = false;
+  let pendingReward;
+  let rewardPending = false;
+  let rewardFeedbackTimer;
+
+  function restoreFavorites() {
+    if (favoritesUnsaved) return;
     try {
-      const saved = localStorage.getItem(storageKey);
-      if (saved === null) return new Set(live ? [] : ['sample-01', 'sample-02', 'sample-03']);
-      const ids = JSON.parse(saved);
-      if (Array.isArray(ids)) return new Set(ids.filter((id) => typeof id === 'string').map(currentDealId));
+      const saved = JSON.parse(localStorage.getItem(storageKey)) ?? { ids: defaultFavorites, remaining: defaultRemaining };
+      const ids = Array.isArray(saved) ? saved : saved.ids;
+      favorites = new Set((Array.isArray(ids) ? ids : []).filter((id) => typeof id === 'string').map(currentDealId));
+      favoriteAddsRemaining = Number.isSafeInteger(saved.remaining) && saved.remaining >= 0
+        ? saved.remaining : Math.max(0, baseFavoriteAdds - favorites.size);
+      canPersist = true;
     } catch {
       canPersist = false;
     }
-    return new Set();
   }
 
-  const favorites = initialFavorites();
+  function saveFavorites() {
+    // Store the remaining uses and favorite changes together.
+    try {
+      localStorage.setItem(storageKey, JSON.stringify({ ids: [...favorites], remaining: favoriteAddsRemaining }));
+      favoritesUnsaved = false;
+      canPersist = true;
+    } catch {
+      favoritesUnsaved = true;
+      canPersist = false;
+    }
+  }
+
+  function changeFavorites(update) {
+    const apply = () => {
+      restoreFavorites();
+      return update();
+    };
+    return navigator.locks?.request(storageKey, apply) ?? apply();
+  }
+
   let selected = today;
   let month = today.slice(0, 7);
   let filter = 'all';
   let currentDetail;
   const infoHistory = [];
   const favoriteDeals = () => deals.filter(({ id }) => favorites.has(id));
+  const sellerFavorites = mountSellerFavorites({
+    live, dealRow: row, empty,
+    requestReward: (id, trigger) => showFavoriteLimit(id, trigger, 'seller'),
+  });
+  sellerFavorites.setCatalog(deals);
+  restoreFavorites();
 
   function eventLabels(deal, date) {
     return [deal.starts === date && '오픈', deal.ends === date && '마감'].filter(Boolean);
   }
 
-  function toggleFavorite(deal, focusTarget, fallback) {
-    if (favorites.has(deal.id)) favorites.delete(deal.id);
-    else {
-      favorites.add(deal.id);
-      analytics?.track('favorite_add');
-    }
-    try { localStorage.setItem(storageKey, JSON.stringify([...favorites])); canPersist = true; }
-    catch { canPersist = false; }
+  function renderFavoriteChange() {
     render();
     if (currentDetail) updateHeart(byId('detail-heart'), currentDetail);
-    (byId(focusTarget) ?? byId(fallback)).focus();
+  }
+
+  function toggleFavorite(deal, focusTarget, fallback) {
+    if (!deal) return;
+    return changeFavorites(() => {
+      if (favorites.has(deal.id)) favorites.delete(deal.id);
+      else if (favoriteAddsRemaining === 0) {
+        showFavoriteLimit(deal.id, byId(focusTarget));
+        return;
+      } else {
+        favorites.add(deal.id);
+        favoriteAddsRemaining--;
+        analytics?.track('favorite_add');
+      }
+      saveFavorites();
+      renderFavoriteChange();
+      (byId(focusTarget) ?? byId(fallback))?.focus({ preventScroll: true });
+    });
   }
 
   function openDialog(dialog, trigger, focusOptions) {
     dialog.scrollTop = 0;
     dialog.addEventListener('close', () => {
-      const target = trigger.id ? byId(trigger.id) ?? trigger : trigger;
-      if (target.isConnected) target.focus(focusOptions);
+      const target = trigger?.id ? byId(trigger.id) ?? trigger : trigger;
+      if (target?.isConnected && target.getClientRects().length) target.focus(focusOptions);
       else document.querySelector('.tab-bar [aria-current="page"]').focus(focusOptions);
     }, { once: true });
     dialog.showModal();
+  }
+
+  function keepListHeight() {
+    if (!detailDialog.open && !favoriteLimitDialog.open) {
+      app.style.setProperty('--detail-background-padding', getComputedStyle(app).paddingBlockEnd);
+    }
+  }
+
+  function releaseListHeight() {
+    if (!detailDialog.open && !favoriteLimitDialog.open) app.style.removeProperty('--detail-background-padding');
+  }
+
+  function showFavoriteLimit(id, trigger, type = 'deal') {
+    if (favoriteLimitDialog.open) return;
+    pendingReward = { id, type };
+    const seller = type === 'seller';
+    const rewardAvailable = watchFavoriteReward && (seller ? sellerFavorites.canPersist() : canPersist);
+    const rewardLabel = seller ? '셀러 찜 추가' : '찜 추가';
+    const rewardAdds = seller ? sellerRewardAdds : rewardFavoriteAdds;
+    byId('favorite-limit-title').textContent = rewardAvailable ? '광고를 보시겠어요?' : `${rewardLabel} 횟수를 모두 썼어요`;
+    byId('favorite-limit-description').textContent = rewardAvailable
+      ? `광고를 끝까지 보면 ${rewardLabel} ${rewardAdds}회가 충전돼요.`
+      : '현재 광고를 볼 수 없어요.';
+    byId('favorite-limit-status').textContent = '';
+    favoriteRewardButton.hidden = !rewardAvailable;
+    favoriteLimitClose.textContent = rewardAvailable ? '나중에' : '확인';
+    keepListHeight();
+    openDialog(favoriteLimitDialog, trigger, { preventScroll: true });
+  }
+
+  async function watchAdForFavorites() {
+    if (rewardPending || !favoriteLimitDialog.open || !pendingReward || !watchFavoriteReward || favoriteRewardButton.hidden) return;
+    rewardPending = true;
+    const { id, type } = pendingReward;
+    const status = byId('favorite-limit-status');
+    status.textContent = '광고 불러오는 중…';
+    favoriteRewardButton.disabled = true;
+    favoriteLimitClose.disabled = true;
+    try {
+      if (await watchFavoriteReward() !== true) {
+        status.textContent = '광고를 끝까지 보면 찜 횟수가 충전돼요.';
+        return;
+      }
+      const message = await (type === 'seller' ? sellerFavorites.awardSlots(id) : applyDealReward(id));
+      favoriteLimitDialog.close();
+      announceFavoriteReward(message);
+    } catch {
+      status.textContent = '광고를 불러오지 못했어요. 다시 시도해 주세요.';
+    } finally {
+      rewardPending = false;
+      favoriteRewardButton.disabled = false;
+      favoriteLimitClose.disabled = false;
+      if (favoriteLimitDialog.open) favoriteRewardButton.focus();
+    }
+  }
+
+  function applyDealReward(dealId) {
+    return changeFavorites(() => {
+      favoriteAddsRemaining += rewardFavoriteAdds;
+      const added = deals.some(({ id }) => id === dealId) && !favorites.has(dealId);
+      if (added) {
+        favorites.add(dealId);
+        favoriteAddsRemaining--;
+        analytics?.track('favorite_add');
+      }
+      saveFavorites();
+      renderFavoriteChange();
+      return `${added ? '찜했어요. ' : ''}남은 찜 추가 ${favoriteAddsRemaining}회.${canPersist ? '' : ' 이 화면에서만 유지돼요.'}`;
+    });
+  }
+
+  function announceFavoriteReward(message) {
+    clearTimeout(rewardFeedbackTimer);
+    const feedback = byId('favorite-reward-feedback');
+    const detailFeedback = byId('detail-favorite-reward-feedback');
+    feedback.textContent = '';
+    detailFeedback.textContent = '';
+    const target = detailDialog.open ? detailFeedback : feedback;
+    target.textContent = message;
+    rewardFeedbackTimer = setTimeout(() => { target.textContent = ''; }, 5000);
   }
 
   function setStatus(badge, deal) {
@@ -142,6 +278,7 @@ export function mountFavoritesCalendar({ live = false, home = false } = {}) {
     currentDetail = deal;
     byId('detail-heading').textContent = deal.name;
     byId('detail-info').textContent = sellerLabel(deal);
+    sellerFavorites.setDetail(deal);
     byId('detail-start').textContent = formatSchedule(deal.starts, deal.startsTime, true) || '일정 미정';
     byId('detail-end').textContent = formatSchedule(deal.ends, deal.endsTime, true) || '일정 미정';
     renderDetailScheduleState(deal);
@@ -153,7 +290,7 @@ export function mountFavoritesCalendar({ live = false, home = false } = {}) {
   function showDetail(deal, trigger) {
     renderDetail(deal);
     // Keep the list height when opening the detail hides the banner.
-    app.style.setProperty('--detail-background-padding', getComputedStyle(app).paddingBlockEnd);
+    keepListHeight();
     openDialog(detailDialog, trigger, { preventScroll: true });
     detailDialog.scrollTop = 0;
   }
@@ -312,13 +449,14 @@ export function mountFavoritesCalendar({ live = false, home = false } = {}) {
 
   function render() {
     const saved = favoriteDeals();
-    byId('favorite-count').textContent = canPersist ? `이 브라우저에서 찜한 공구 ${saved.length}개` : `찜한 공구 ${saved.length}개 · 이 브라우저에 저장할 수 없어요`;
+    byId('favorite-count').textContent = `찜한 공구 ${saved.length}개 · 남은 찜 추가 ${favoriteAddsRemaining}회${canPersist ? '' : ' · 이 브라우저에 저장할 수 없어요'}`;
     const homeRows = deals.map((deal) => row(deal, 'all'));
     byId('all-deals').replaceChildren(...(homeRows.length ? homeRows : [empty('표시할 공구가 없어요.')]));
     renderSearch();
     const rows = saved.length ? saved.map((deal) => row(deal, 'list')) : [emptyWithAction('찜한 공구가 없어요.', '공구 둘러보기', () => showSection('home'))];
     byId('list').replaceChildren(...rows);
     renderCalendar(saved);
+    sellerFavorites.render();
   }
 
   function refreshClock() {
@@ -379,10 +517,16 @@ export function mountFavoritesCalendar({ live = false, home = false } = {}) {
   function showView(view) {
     const wasVisible = calendarVisible();
     const calendar = view === 'calendar';
+    const sellers = view === 'seller';
     byId('calendar-view').hidden = !calendar;
-    byId('list').hidden = calendar;
+    byId('list').hidden = view !== 'list';
+    byId('seller-view').hidden = !sellers;
+    byId('favorites-heading').textContent = sellers ? '찜한 셀러' : '찜한 공구';
+    byId('favorite-count').hidden = sellers;
+    byId('favorite-seller-count').hidden = !sellers;
     byId('calendar-button').setAttribute('aria-pressed', String(calendar));
-    byId('list-button').setAttribute('aria-pressed', String(!calendar));
+    byId('list-button').setAttribute('aria-pressed', String(view === 'list'));
+    byId('seller-view-button').setAttribute('aria-pressed', String(sellers));
     syncHeader();
     if (!wasVisible && calendarVisible()) analytics?.track('favorites_calendar_view');
   }
@@ -430,6 +574,7 @@ export function mountFavoritesCalendar({ live = false, home = false } = {}) {
   }
   byId('list-button').addEventListener('click', () => showView('list'));
   byId('calendar-button').addEventListener('click', () => showView('calendar'));
+  byId('seller-view-button').addEventListener('click', () => showView('seller'));
   byId('previous').addEventListener('click', () => moveMonth(-1));
   byId('next').addEventListener('click', () => moveMonth(1));
   byId('today').addEventListener('click', () => {
@@ -444,6 +589,17 @@ export function mountFavoritesCalendar({ live = false, home = false } = {}) {
   }
   byId('detail-heart').append(byId('favorites-tab').querySelector('svg').cloneNode(true));
   byId('detail-heart').addEventListener('click', () => toggleFavorite(currentDetail, 'detail-heart'));
+  favoriteRewardButton.addEventListener('click', watchAdForFavorites);
+  favoriteLimitClose.addEventListener('click', () => {
+    if (!rewardPending) favoriteLimitDialog.close();
+  });
+  favoriteLimitDialog.addEventListener('cancel', (event) => {
+    if (rewardPending) event.preventDefault();
+  });
+  favoriteLimitDialog.addEventListener('close', () => {
+    if (!favoriteLimitDialog.open) pendingReward = undefined;
+    releaseListHeight();
+  });
   let backdropPress;
   detailDialog.addEventListener('pointerdown', (event) => {
     backdropPress = event.button === 0 && event.isPrimary && isDetailBackdrop(event)
@@ -460,8 +616,10 @@ export function mountFavoritesCalendar({ live = false, home = false } = {}) {
   });
   detailDialog.addEventListener('close', () => {
     currentDetail = undefined;
+    sellerFavorites.setDetail();
     backdropPress = undefined;
-    app.style.removeProperty('--detail-background-padding');
+    byId('detail-favorite-reward-feedback').textContent = '';
+    releaseListHeight();
   });
   for (const [id, field] of [['purchase', 'purchaseUrl'], ['instagram', 'instagramUrl']]) {
     byId(id).addEventListener('click', () => {
@@ -507,8 +665,16 @@ export function mountFavoritesCalendar({ live = false, home = false } = {}) {
     backFromInfo();
   });
   document.addEventListener('gonggumoah:android-back', (event) => {
+    if (favoriteLimitDialog.open) {
+      event.preventDefault();
+      if (!rewardPending) favoriteLimitDialog.close();
+      return;
+    }
     const dialog = document.querySelector('#info[open], #detail[open], #service-menu[open]');
-    if (!dialog) return;
+    if (!dialog) {
+      if (sellerFavorites.closeDeals()) event.preventDefault();
+      return;
+    }
     event.preventDefault();
     if (byId('info').open) backFromInfo();
     else if (byId('service-menu').open) backFromMenu();
@@ -517,6 +683,13 @@ export function mountFavoritesCalendar({ live = false, home = false } = {}) {
   // The site consent UI supplies an updated true/false choice through this event.
   window.addEventListener('gonggumoah:analytics-consent', ({ detail }) => {
     if (analytics?.setConsent(detail) && calendarVisible()) analytics.track('favorites_calendar_view');
+  });
+  window.addEventListener('storage', (event) => {
+    if (event.key !== storageKey && event.key !== null) return;
+    const focused = document.activeElement;
+    restoreFavorites();
+    renderFavoriteChange();
+    if (focused?.id && !focused.isConnected) byId(focused.id)?.focus({ preventScroll: true });
   });
   document.addEventListener('visibilitychange', () => {
     if (!document.hidden) refreshClock();
@@ -528,8 +701,10 @@ export function mountFavoritesCalendar({ live = false, home = false } = {}) {
     showSection(initialView === 'home' ? 'home' : 'search-view', false);
     showView('list');
   }
-  return (loaded) => {
+  return (loaded, sellers) => {
     deals = loaded.map((deal) => ({ ...deal, id: currentDealId(deal.id) }));
+    sellerFavorites.setCatalog(deals, sellers);
+    restoreFavorites();
     const category = byId('category');
     const lastCategory = category.value;
     const choices = [...new Set(deals.map((deal) => deal.category).filter(Boolean))]

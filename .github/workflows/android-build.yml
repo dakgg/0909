@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
     inputs:
       admob_test:
-        description: Build a debug APK with Google's AdMob demo banner
+        description: Build a debug APK with Google demo banner and rewarded ads
         type: boolean
         default: false
   push:
@@ -16,6 +16,7 @@ on:
       - 'web/**'
       - 'data/*.csv'
       - 'docs/design/favorites-calendar.*'
+      - 'docs/design/favorite-sellers.mjs'
       - 'docs/design/retention-analytics.js'
       - 'docs/design/app-icon/**'
       - 'public/**'

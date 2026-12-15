@@ -90,23 +90,26 @@ function optionalUrl(value) {
   return url.href;
 }
 
-function joinDeals(tables) {
+function joinCatalog(tables) {
   const products = indexById(tables.products);
-  const sellers = indexById(tables.sellers);
-  return [...indexById(tables.deals).values()].map((row) => {
+  const sellersById = indexById(tables.sellers.map((seller) => ({
+    id: seller.id, name: seller.name, account: seller.instagram_handle.replace(/^@/, ''),
+  })));
+  const deals = [...indexById(tables.deals).values()].map((row) => {
     const product = products.get(row.product_id);
-    const seller = sellers.get(row.seller_id);
+    const seller = sellersById.get(row.seller_id);
     if (!product?.name || !seller?.name) throw new Error('공구에 연결된 상품이나 셀러가 없어요.');
     const start = parseDate(row.starts_at);
     const end = parseDate(row.ends_at);
     return {
       id: row.id, name: product.name, brand: product.brand, category: product.category,
-      seller: seller.name, account: seller.instagram_handle.replace(/^@/, ''),
+      sellerId: seller.id, seller: seller.name, account: seller.account,
       starts: start.date, startsTime: start.time, ends: end.date, endsTime: end.time,
       purchaseUrl: optionalUrl(row.purchase_url),
       instagramUrl: optionalUrl(row.instagram_post_url),
     };
   });
+  return { deals, sellers: [...sellersById.values()] };
 }
 
 async function decodeSnapshot(snapshot, encryption) {
@@ -114,7 +117,7 @@ async function decodeSnapshot(snapshot, encryption) {
   const tables = await Promise.all(names.map(async (name) => [
     name, await decodeTable(name, snapshot.manifest.sheets[name], snapshot.files[name], encryption),
   ]));
-  return joinDeals(Object.fromEntries(tables));
+  return joinCatalog(Object.fromEntries(tables));
 }
 
 async function request(url, options, readAs) {
@@ -124,8 +127,13 @@ async function request(url, options, readAs) {
 }
 
 export async function loadCatalog(config, showDeals) {
+  async function showSnapshot(snapshot) {
+    const { deals, sellers } = await decodeSnapshot(snapshot, config.encryption);
+    showDeals(deals, sellers);
+  }
+
   const baseline = { manifest: config.manifest, files: config.files };
-  showDeals(await decodeSnapshot(baseline, config.encryption));
+  await showSnapshot(baseline);
   if (!config.versionUrl) return;
 
   const versionUrl = new URL(config.versionUrl, window.location.href);
@@ -136,9 +144,8 @@ export async function loadCatalog(config, showDeals) {
     const cached = JSON.parse(localStorage.getItem(cacheKey));
     if (cached && cached.manifest.hash !== current.manifest.hash
       && Date.parse(cached.manifest.date) >= Date.parse(baseline.manifest.date)) {
-      const deals = await decodeSnapshot(cached, config.encryption);
+      await showSnapshot(cached);
       current = cached;
-      showDeals(deals);
     }
   } catch {
     // The bundled data remains available when browser storage cannot be used.
@@ -156,8 +163,7 @@ export async function loadCatalog(config, showDeals) {
       return [name, await request(new URL(entry.path, directory), {}, 'text')];
     }));
     const next = { manifest, files: Object.fromEntries(files) };
-    const deals = await decodeSnapshot(next, config.encryption);
-    showDeals(deals);
+    await showSnapshot(next);
     try {
       localStorage.setItem(cacheKey, JSON.stringify(next));
     } catch {

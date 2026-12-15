@@ -42,13 +42,23 @@
         <div id="search-deals" class="cards product-list"></div>
       </section>
       <section id="favorites">
-        <h1 tabindex="-1">찜한 공구</h1>
+        <h1 id="favorites-heading" tabindex="-1">찜한 공구</h1>
         <p id="favorite-count" class="muted" aria-live="polite"></p>
+        <p id="favorite-seller-count" class="muted" aria-live="polite" hidden></p>
         <div class="switch" role="group" aria-label="찜 보기 방식">
           <button id="list-button" type="button" aria-controls="list" aria-pressed="false">목록</button>
           <button id="calendar-button" type="button" aria-controls="calendar-view" aria-pressed="true">캘린더</button>
+          <button id="seller-view-button" type="button" aria-controls="seller-view" aria-pressed="false">셀러</button>
         </div>
         <div id="list" class="cards product-list" hidden></div>
+        <div id="seller-view" hidden>
+          <div id="saved-sellers" class="cards"></div>
+          <section id="saved-seller-deals" aria-labelledby="saved-seller-heading" hidden>
+            <button id="saved-sellers-back" class="secondary seller-favorite-button" type="button">셀러 목록</button>
+            <h2 id="saved-seller-heading" tabindex="-1"></h2>
+            <div id="saved-seller-deal-list" class="cards product-list"></div>
+          </section>
+        </div>
         <div id="calendar-view">
           <div class="calendar">
             <div class="month">
@@ -82,6 +92,7 @@
         <span>미리보기</span>
       </aside>
     </footer>
+    <p id="favorite-reward-feedback" class="favorite-reward-feedback" role="status"></p>
   </div>
   <dialog id="detail" class="detail-dialog" aria-labelledby="detail-heading">
     <div class="dialog-bar">
@@ -92,7 +103,10 @@
     <div class="dialog-content">
       <span id="detail-status" class="pill"></span>
       <h2 id="detail-heading"></h2>
-      <p id="detail-info" class="muted"></p>
+      <div class="detail-seller-row">
+        <p id="detail-info" class="muted"></p>
+        <button id="detail-seller-favorite" class="secondary seller-favorite-button" type="button" aria-pressed="false" hidden>셀러 찜</button>
+      </div>
       <dl class="schedule">
         <div><dt>오픈</dt><dd id="detail-start"></dd></div>
         <div><dt>마감</dt><dd id="detail-end"></dd></div>
@@ -100,6 +114,16 @@
       <button id="purchase" class="action primary" type="button">구매하러 가기</button>
       <button id="instagram" class="action secondary outline" type="button">인스타그램에서 보기 ↗</button>
       <p id="detail-message" class="muted" role="status" hidden>예시 공구에는 실제 링크가 연결되어 있지 않아요.</p>
+      <p id="detail-favorite-reward-feedback" class="detail-favorite-reward-feedback" role="status"></p>
+    </div>
+  </dialog>
+  <dialog id="favorite-limit" class="favorite-limit-dialog" aria-labelledby="favorite-limit-title" aria-describedby="favorite-limit-description">
+    <h2 id="favorite-limit-title">찜 추가 횟수를 모두 썼어요</h2>
+    <p id="favorite-limit-description" class="muted"></p>
+    <p id="favorite-limit-status" class="muted" role="status"></p>
+    <div class="favorite-limit-actions">
+      <button id="favorite-limit-close" class="secondary outline" type="button" autofocus>확인</button>
+      <button id="favorite-watch-ad" class="primary" type="button" hidden>광고 보기</button>
     </div>
   </dialog>
   <dialog id="service-menu" class="menu-drawer" aria-labelledby="menu-title">
@@ -127,7 +151,7 @@
     <div class="dialog-content">
       <section id="privacy" aria-label="개인정보 처리방침">
         <h1 id="privacy-heading">개인정보 처리방침</h1>
-        <div class="info-group"><h2>찜 목록 저장</h2><p class="muted">찜한 공구는 사용 중인 브라우저에 저장됩니다. 찜을 해제하거나 사이트 데이터를 지워 삭제할 수 있습니다.</p></div>
+        <div class="info-group"><h2>찜 목록 저장</h2><p class="muted">공구·셀러 찜 목록과 남은 추가 횟수는 사용 중인 브라우저나 앱에 저장됩니다. 사이트나 앱 데이터를 지우면 함께 삭제됩니다.</p></div>
         <div class="info-group"><h2>광고와 개인정보</h2><p class="muted">광고 제공 과정의 데이터 처리 방식은 광고 도입 시 실제 설정에 맞춰 안내합니다.</p></div>
         <div class="info-group"><h2>개인정보 문의</h2><p class="muted">개인정보 처리와 관련된 문의는 서비스 문의 페이지를 참고해 주세요.</p></div>
         <button id="privacy-support" class="action secondary" type="button">문의 페이지 열기</button>
@@ -149,7 +173,7 @@
       document.body.classList.add('native-banner-preview');
       document.querySelector('.banner strong').textContent = 'Google 테스트 광고';
     }
-    mountFavoritesCalendar();
+    mountFavoritesCalendar({ rewardPreview: new URLSearchParams(location.search).get('reward') === 'demo' });
   </script>
 </body>
 </html>

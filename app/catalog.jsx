@@ -12,10 +12,16 @@ export default function Catalog({ markup, config }) {
     if (mounted.current) return;
     mounted.current = true;
     void import('../docs/design/retention-analytics.js').then(() => {
-      const display = mountFavoritesCalendar({ live: true, home: true });
-      if (Capacitor.isNativePlatform() && Capacitor.isPluginAvailable('AdMob')) {
+      const platform = Capacitor.getPlatform();
+      const nativeAds = (platform === 'android' || platform === 'ios') && Capacitor.isPluginAvailable('AdMob');
+      const showFavoriteReward = nativeAds ? async () => {
+        const { showFavoriteRewardAd } = await import('../web/admob-reward.mjs');
+        return showFavoriteRewardAd(platform);
+      } : undefined;
+      const display = mountFavoritesCalendar({ live: true, home: true, showFavoriteReward });
+      if (nativeAds) {
         void import('../web/admob-banner.mjs')
-          .then(({ mountAdMobBanner }) => mountAdMobBanner(Capacitor.getPlatform()))
+          .then(({ mountAdMobBanner }) => mountAdMobBanner(platform))
           .catch((error) => console.warn('AdMob 테스트 배너를 시작하지 못했어요.', error));
       }
       return loadCatalog(config, display);

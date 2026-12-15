@@ -19,7 +19,7 @@
 | 공구 원본 | Google Sheets, SheetLoader, Git | 운영 스프레드시트 하나의 `deals`, `products`, `sellers` 탭을 `data/`의 CSV 세 개로 읽는다. 소스 CSV 변경은 Git으로 추적한다. |
 | 데이터 패키징 | SheetEncryptor, SHA-256 | CSV를 `.dat`로 암호화하고 패키지와 파일별 해시를 `version.txt`에 기록한다. |
 | 브라우저 데이터 | `@noble/ciphers`, `@noble/hashes`, `csv-parse`, `fflate` | 패키지의 AES 복호화와 파일 해시 검증을 수행하고, CSV를 읽어 고정 ID로 상품과 셀러를 연결한다. `DecompressionStream`이 없는 WebView에서는 `fflate`로 gzip을 해제한다. |
-| 브라우저 저장 | `localStorage` | 찜한 공구 ID와 마지막으로 검증된 CDN 패키지를 서로 다른 키로 저장한다. |
+| 브라우저 저장 | `localStorage` | 공구와 셀러의 찜 목록 및 남은 추가 횟수를 각 유형의 키에 저장한다. 마지막으로 검증된 CDN 패키지는 별도 키에 저장한다. |
 | 로컬 호스팅 | Python 3 정적 HTTP 서버 | Next.js가 내보낸 `out/`을 제공한다. |
 
 [Next.js 정적 내보내기](https://nextjs.org/docs/app/guides/static-exports) · [Supabase의 Next.js 연동](https://supabase.com/docs/guides/getting-started/quickstarts/nextjs)
@@ -142,7 +142,7 @@ CSV는 `data/deals.csv`, `data/products.csv`, `data/sellers.csv`에 보관하고
 - iOS와 Android는 Google 공식 데모 광고 단위로 하단 적응형 배너를 확인할 수 있다. 앱은 공구 ID, 검색어, 찜 목록을 광고 요청에 전달하지 않는다. [iOS 테스트 광고](https://developers.google.com/admob/ios/test-ads) · [Android 테스트 광고](https://developers.google.com/admob/android/next-gen/test-ads)
 - iOS와 Android의 운영 앱 ID 및 하단 배너 광고 단위 ID는 [AdMob 식별자 설정](../../web/admob-ids.mjs)에 플랫폼별로 기록한다. Google UMP의 동의 요청과 광고 개인정보 옵션, 처리방침, 스토어 개인정보 답변을 운영 설정과 대조한다. 스토어에 연결한 앱은 개발자 웹사이트의 `app-ads.txt` 검증과 AdMob 준비 상태 심사를 거친다. [Google 게시자 개인정보 공개 정책](https://support.google.com/publisherpolicies/answer/10437794) · [앱 광고 검증](https://support.google.com/admob/answer/14538460)
 
-기본 iOS·Android 빌드는 AdMob 네이티브 SDK를 포함하지 않으며 배너 공간을 예약하지 않는다. Google 데모 광고를 확인할 때만 아래 환경 변수를 설정한다. GitHub Actions의 `admob_test` 수동 실행 옵션도 같은 설정을 사용한다. Android의 테스트 워크플로는 디버그 APK만 생성한다.
+기본 iOS·Android 빌드는 AdMob 네이티브 SDK를 포함하지 않으며 배너 공간을 예약하지 않는다. Google 데모 배너와 보상 광고를 확인할 때는 아래 환경 변수를 설정한다. GitHub Actions의 `admob_test` 수동 실행 옵션도 같은 설정을 사용한다. Android의 테스트 워크플로는 디버그 APK만 생성한다.
 
 ```sh
 GONGGUMOAH_ADMOB_TEST=1 npm run ios:build
@@ -150,6 +150,12 @@ GONGGUMOAH_ADMOB_TEST=1 npm run android:build
 ```
 
 테스트 빌드의 배너는 식별자 설정의 데모 값을 사용한다. 운영 광고를 활성화할 때는 iOS의 `ios/App/App/Info.plist`에 있는 `GADApplicationIdentifier`, Android의 `android/app/src/main/res/values/strings.xml`에 있는 `admob_app_id`를 각 플랫폼의 운영 앱 ID로 설정한다. 같은 플랫폼의 운영 배너 광고 단위를 연결하고 UMP 및 출시 체크리스트를 확인한다. [출시 체크리스트](release/launch-checklist.md#ga4광고-활성화-전-확인)
+
+## 찜 추가 보상 광고
+
+- 찜 추가는 기본 10회이며 찜을 해제해도 사용한 횟수는 유지된다. 남은 횟수가 0회일 때 미찜 공구의 하트를 누른 뒤 `광고 보기`를 선택하면 보상 광고를 연다. SDK가 보상을 확인하면 5회를 충전하고 선택한 공구를 찜할 때 1회를 사용한다. [Google 보상형 광고 정책](https://support.google.com/admob/answer/7313578) · [Capacitor 보상 광고 연동](https://github.com/capacitor-community/admob/blob/main/docs/rewarded.md)
+- 셀러 찜은 공개 데이터의 `seller_id`로 연결한다. 공구 찜과 별도로 기본 3회를 저장하고, 셀러 찜에서 광고를 완료하면 셀러 찜 추가 3회를 충전한다. 셀러가 갱신된 카탈로그에서 빠져도 찜 목록에서 해당 셀러를 해제할 수 있다.
+- Android와 iOS의 데모 보상 광고 단위를 사용하며 운영 보상 광고에는 플랫폼별 보상형 광고 단위 ID가 필요하다. 웹과 SDK를 포함하지 않는 빌드에서는 추가 횟수 소진을 안내한다. [Android 테스트 광고](https://developers.google.com/admob/android/test-ads) · [iOS 보상 광고](https://developers.google.com/admob/ios/rewarded)
 
 ## Firebase Crashlytics
 

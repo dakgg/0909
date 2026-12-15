@@ -1,4 +1,5 @@
 import { AdMob, BannerAdPluginEvents, BannerAdPosition, BannerAdSize } from '@capacitor-community/admob';
+import { initializeAdMob } from './admob-client.mjs';
 import { demoBannerUnits } from './admob-ids.mjs';
 
 export async function mountAdMobBanner(platform) {
@@ -99,7 +100,7 @@ export async function mountAdMobBanner(platform) {
   window.addEventListener('resize', updateViewport);
 
   try {
-    await AdMob.initialize();
+    await initializeAdMob();
     listeners.push(await AdMob.addListener(BannerAdPluginEvents.SizeChanged, ({ height }) => {
       if (height <= 0) return;
       knownHeight = height;
