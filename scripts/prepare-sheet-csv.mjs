@@ -7,24 +7,23 @@ const columns = {
   products: ['id', 'name', 'brand', 'category'],
   sellers: ['id', 'name', 'instagram_handle', 'instagram_url'],
 };
-const mergedProductColumns = [...columns.products, ...columns.deals.slice(2)];
+const sheetProductColumns = [...columns.products, ...columns.deals.slice(2)];
 
-function readTable(directory, name, headers = [columns[name]]) {
+function readTable(directory, name, expectedHeader) {
   const path = join(directory, `${name}.csv`);
   if (!existsSync(path)) throw new Error(`Missing ${name}.csv. Check that the sheet has data rows.`);
-  let matchedHeader;
   const rows = parse(readFileSync(path), {
     bom: true,
     skip_empty_lines: true,
     columns(header) {
-      matchedHeader = headers.find((expected) =>
-        expected.length === header.length && expected.every((column, index) => column === header[index]));
-      if (!matchedHeader) throw new Error(`Unexpected columns in ${name}.csv.`);
-      return matchedHeader;
+      if (header.length !== expectedHeader.length || expectedHeader.some((column, index) => column !== header[index])) {
+        throw new Error(`Unexpected columns in ${name}.csv.`);
+      }
+      return header;
     },
   });
   if (rows.length === 0) throw new Error(`No data rows in ${name}.csv.`);
-  return { rows, header: matchedHeader };
+  return rows;
 }
 
 function indexRows(name, rows) {
@@ -49,28 +48,20 @@ function writeTable(directory, name, rows) {
 }
 
 function prepareSheetCsv(directory) {
-  const products = readTable(directory, 'products', [columns.products, mergedProductColumns]);
-  const sellers = readTable(directory, 'sellers');
-  const merged = products.header === mergedProductColumns;
-  const dealRows = merged
-    ? products.rows.map((row) => ({ ...row, product_id: row.id }))
-    : readTable(directory, 'deals').rows;
-
-  const productsById = indexRows('products', products.rows);
-  const sellersById = indexRows('sellers', sellers.rows);
-  for (const deal of indexRows('deals', dealRows).values()) {
-    if (!productsById.get(deal.product_id)?.name) {
-      throw new Error(`Deal ${deal.id} references an unknown or unnamed product: ${deal.product_id}.`);
-    }
-    if (!sellersById.get(deal.seller_id)?.name) {
-      throw new Error(`Deal ${deal.id} references an unknown or unnamed seller: ${deal.seller_id}.`);
+  const products = readTable(directory, 'products', sheetProductColumns);
+  const sellers = readTable(directory, 'sellers', columns.sellers);
+  indexRows('products', products);
+  const sellersById = indexRows('sellers', sellers);
+  for (const product of products) {
+    if (!product.name) throw new Error(`Product ${product.id} has no name.`);
+    if (!sellersById.get(product.seller_id)?.name) {
+      throw new Error(`Deal ${product.id} references an unknown or unnamed seller: ${product.seller_id}.`);
     }
   }
 
-  if (merged) {
-    writeTable(directory, 'deals', dealRows);
-    writeTable(directory, 'products', products.rows);
-  }
+  const deals = products.map((row) => ({ ...row, product_id: row.id }));
+  writeTable(directory, 'deals', deals);
+  writeTable(directory, 'products', products);
 }
 
 try {

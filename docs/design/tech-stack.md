@@ -102,7 +102,7 @@ Google Sheets API를 사용하는 데스크톱 앱 OAuth 클라이언트 파일�
 ./scripts/sync-sheets.sh
 ```
 
-`products` 탭에서 상품 정보와 공구 일정·링크를 한 행으로 읽고 `data/deals.csv`와 `data/products.csv`로 나눈다. `data/sellers.csv`도 같은 동기화에서 가져온다. 세 CSV의 헤더, 고정 ID와 상품·셀러 참조를 검증한 뒤 내용이 바뀐 파일을 교체한다. 필수 탭이 비었거나 검증이 실패하면 기존 CSV로 서비스를 유지한다. 이전처럼 상품과 공구가 별도 탭으로 있는 시트도 읽을 수 있다. 시트 ID와 인증 정보가 들어 있는 `env/`는 로컬에 보관한다. GitHub Actions에서 시트까지 자동으로 읽으려면 비대화형 인증이 필요하다.
+동기화에 필요한 원본 탭은 `products`와 `sellers`다. `products`의 상품 정보와 공구 일정·링크를 배포용 `data/products.csv`와 `data/deals.csv`로 나누고, `sellers`에서 `data/sellers.csv`를 가져온다. 원본 탭의 헤더와 고정 ID, 각 공구에 연결된 셀러를 검증한 뒤 내용이 바뀐 배포 파일을 교체한다. 필수 탭이 비었거나 검증이 실패하면 기존 CSV로 서비스를 유지한다. 시트 ID와 인증 정보가 들어 있는 `env/`는 로컬에 보관한다. GitHub Actions에서 시트까지 자동으로 읽으려면 비대화형 인증이 필요하다.
 
 ### 웹 데이터 패키징
 
@@ -123,7 +123,7 @@ Google Sheets API를 사용하는 데스크톱 앱 OAuth 클라이언트 파일�
 
 각 탭의 첫 행은 헤더이고 둘째 행은 SheetLoader 타입이다. 데이터는 3행부터 입력한다. `id`와 `seller_id`는 양의 정수(`int`)이고 나머지 열은 `string`이다. 새 행에는 해당 탭에서 마지막으로 발급한 ID에 1을 더해 입력하고, 정렬이나 삭제 후에도 기존 ID를 바꾸거나 재사용하지 않는다. 같은 상품을 다시 공구하면 새 ID로 등록한다. 셀러 한 곳이 여러 공구를 열 때는 각 행에 같은 `seller_id`를 입력한다. 오픈·마감 일정은 한국 시간 기준 `yyyy-mm-dd` 또는 `yyyy-mm-dd hh:mm`으로 기록한다.
 
-동기화할 때 `products.id`는 배포 CSV의 공구 ID와 상품 ID가 된다. 통합 전 공구 ID를 사용하므로 기존 찜이 같은 공구에 연결된다. 통합 전 `deals` 탭은 `#deals` 이름으로 숨겨 보관한다. SheetLoader는 `#`로 시작하는 탭을 건너뛴다.
+동기화할 때 `products.id`는 배포 CSV의 공구 ID와 상품 ID가 된다. 통합 전 공구 ID를 사용하므로 기존 찜이 같은 공구에 연결된다.
 
 ### 앱 버전과 공구 데이터 갱신
 
