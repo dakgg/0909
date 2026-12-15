@@ -318,7 +318,6 @@ a.action { text-decoration: none; }
 .data-info dl div + div { border-top: 1px solid var(--line); }
 .data-info dt { color: var(--muted); }
 .data-info dd { margin: 0; overflow-wrap: anywhere; }
-.data-info [data-state="failed"] { color: #a3472e; }
 .info-group { padding: 20px 0; border-bottom: 1px solid var(--line); }
 .info-group h2 { margin-bottom: 10px; font-size: 17px; }
 .info-group p { line-height: 1.7; }
