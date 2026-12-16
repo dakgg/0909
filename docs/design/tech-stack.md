@@ -121,11 +121,13 @@ Google Sheets API를 사용하는 데스크톱 앱 OAuth 클라이언트 파일�
 | 탭 | 행의 단위 | 필드 |
 | --- | --- | --- |
 | `products` | 셀러가 여는 상품별 공구 한 건 | `id`, `name`, `brand`, `category`, `seller_id`, `instagram_post_url`, `purchase_url`, `starts_at`, `ends_at`, `order` |
-| `sellers` | 셀러 한 명 또는 판매처 한 곳 | `id`, `name`, `instagram_handle`, `instagram_url` |
+| `sellers` | 셀러 한 명 또는 판매처 한 곳 | `id`, `name`, `instagram_handle`, `instagram_url`, `official` |
 
-각 탭의 첫 행은 헤더이고 둘째 행은 SheetLoader 타입이다. 데이터는 3행부터 입력한다. `id`와 `seller_id`에는 양의 정수를 입력한다. `id`, `seller_id`, `order`의 타입은 `int`이고 나머지 열은 `string`이다. 새 행에는 해당 탭에서 마지막으로 발급한 ID에 1을 더해 입력하고, 정렬이나 삭제 후에도 기존 ID를 바꾸거나 재사용하지 않는다. 같은 상품을 다시 공구하면 새 ID로 등록한다. 셀러 한 곳이 여러 공구를 열 때는 각 행에 같은 `seller_id`를 입력한다. 오픈·마감 일정은 한국 시간 기준 `yyyy-mm-dd` 또는 `yyyy-mm-dd hh:mm`으로 기록한다.
+각 탭의 첫 행은 헤더이고 둘째 행은 SheetLoader 타입이다. 데이터는 3행부터 입력한다. `id`와 `seller_id`에는 양의 정수를 입력한다. `id`, `seller_id`, `order`의 타입은 `int`, `official`은 `bool`, 그 외에는 `string`이다. 새 행에는 해당 탭에서 마지막으로 발급한 ID에 1을 더해 입력하고, 정렬이나 삭제 후에도 기존 ID를 바꾸거나 재사용하지 않는다. 같은 상품을 다시 공구하면 새 ID로 등록한다. 셀러 한 곳이 여러 공구를 열 때는 각 행에 같은 `seller_id`를 입력한다. 오픈·마감 일정은 한국 시간 기준 `yyyy-mm-dd` 또는 `yyyy-mm-dd hh:mm`으로 기록한다.
 
 `order`에는 필요할 때만 1부터 2,147,483,647 사이의 정수를 입력한다. 작은 값부터 표시한 다음 빈칸을 표시한다. 같은 값이나 빈칸끼리의 정렬은 [화면별 기준](ui-flow.md#홈-묶음카테고리와-셀러-검색)을 따른다. 시트 동기화와 웹 패키징에서 `order` 열과 입력값을 확인한다.
+
+셀러가 브랜드에서 직접 운영하는 판매처로 확인되면 `official`에 `TRUE`를 입력한다. 직접 운영 판매처가 아님을 확인하면 `FALSE`를 입력한다. 확인 전에는 비워 둔다. 시트 동기화와 웹 패키징에서 열과 입력값을 검증하며, `TRUE`와 `FALSE`는 대소문자를 구분하지 않는다.
 
 앱은 `products.id`를 공구 ID로 사용한다. 통합 전 공구 ID를 사용하므로 기존 찜이 같은 공구에 연결된다.
 
@@ -133,8 +135,8 @@ Google Sheets API를 사용하는 데스크톱 앱 OAuth 클라이언트 파일�
 
 - 홈 화면에 추가한 웹앱은 현재 사이트를 열기 때문에 시트 변경분을 SheetLoader로 가져와 정적 웹에 배포하면 다음 접속이나 새로고침 때 새 공구 내용을 표시한다. [Apple의 웹앱 설치 안내](https://support.apple.com/guide/iphone/open-as-web-app-iphea86e5236/ios)
 - iOS와 Android 앱은 실행 시 CDN의 `/data/version.txt`를 HTTPS로 확인하도록 설계한다. 공구 추가와 마감일 변경은 데이터 재배포로 반영한다. 앱 기능이나 실행 코드를 바꾸는 변경은 각 스토어에 새 앱 버전으로 제출한다. [App Review 지침 2.5.2](https://developer.apple.com/app-store/review/guidelines/#software-requirements)
-- 최신 앱은 `order`가 있는 두 테이블과 `order`가 빠진 이전 두 테이블 형식, 공구 일정이 별도인 이전 세 테이블 형식을 모두 읽는다. 이전 패키지는 `order`를 빈칸으로 처리한다. 앱은 오픈·마감 일정으로 공구 상태를 판단하며 이전 패키지의 `price_krw`, `verified_at`, `sold_out`은 표시하지 않는다.
-- 이전 앱이 읽을 수 없는 형식의 CDN 패키지를 받으면 마지막으로 검증한 데이터나 앱에 포함된 데이터를 사용한다. `order`가 들어간 데이터와 새 정렬을 받으려면 앱을 최신 버전으로 갱신한다. 찜이 이어지도록 공구의 고정 ID를 보존한다.
+- 최신 앱은 두 테이블과 공구 일정이 별도인 이전 세 테이블 형식을 읽는다. 이전 패키지에 `order` 또는 `official` 열이 없으면 해당 값을 빈칸으로 처리한다. 앱은 오픈·마감 일정으로 공구 상태를 판단하며 이전 패키지의 `price_krw`, `verified_at`, `sold_out`은 표시하지 않는다.
+- 이전 앱이 읽을 수 없는 형식의 CDN 패키지를 받으면 마지막으로 검증한 데이터나 앱에 포함된 데이터를 사용한다. `order` 또는 `official`이 들어간 패키지를 받으려면 해당 열을 읽을 수 있는 앱 버전이 필요하다. 찜이 이어지도록 공구의 고정 ID를 보존한다.
 
 ## 첫 버전 운영 기준
 

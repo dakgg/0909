@@ -3,11 +3,13 @@ import { sha256 } from '@noble/hashes/sha2.js';
 import { bytesToHex, hexToBytes } from '@noble/hashes/utils.js';
 import { parse } from 'csv-parse/browser/esm/sync';
 import { gunzipSync } from 'fflate';
-import { parseProductOrder, previousProductHeader, productHeader, sellerHeader } from './catalog-schema.mjs';
+import {
+  parseProductOrder, parseSellerOfficial, previousProductHeader, previousSellerHeader, productHeader, sellerHeader,
+} from './catalog-schema.mjs';
 
 const columns = {
   products: [productHeader, previousProductHeader],
-  sellers: [sellerHeader],
+  sellers: [sellerHeader, previousSellerHeader],
 };
 // Older snapshots can still have a separate table for deal schedules and links.
 const previousDealsColumns = 'id,product_id,seller_id,instagram_post_url,purchase_url,starts_at,ends_at';
@@ -113,6 +115,7 @@ function joinCatalog(tables) {
   const sellersById = indexById(tables.sellers.map((seller) => ({
     id: seller.id, name: seller.name, account: seller.instagram_handle.replace(/^@/, ''),
     instagramUrl: profileUrl(seller.instagram_url),
+    official: parseSellerOfficial(seller.official, seller.id),
   })));
   const rows = tables.deals
     ? [...indexById(tables.deals).values()].map((row) => ({ ...products.get(row.product_id), ...row }))

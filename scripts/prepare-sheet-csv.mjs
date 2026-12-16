@@ -2,7 +2,7 @@ import { existsSync, readFileSync, realpathSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parse } from 'csv-parse/sync';
-import { parseProductOrder, productHeader, sellerHeader } from '../web/catalog-schema.mjs';
+import { parseProductOrder, parseSellerOfficial, productHeader, sellerHeader } from '../web/catalog-schema.mjs';
 
 const columns = {
   products: productHeader.split(','),
@@ -44,6 +44,7 @@ export function validateSheetCsv(directory) {
   const sellers = readTable(directory, 'sellers');
   indexRows('products', products);
   const sellersById = indexRows('sellers', sellers);
+  for (const seller of sellers) parseSellerOfficial(seller.official, seller.id);
   for (const product of products) {
     if (!product.name) throw new Error(`Product ${product.id} has no name.`);
     parseProductOrder(product.order, product.id);
