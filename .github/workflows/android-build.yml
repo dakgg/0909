@@ -4,27 +4,24 @@ on:
   workflow_dispatch:
     inputs:
       admob_test:
-        description: Build a debug APK with Google demo banner and rewarded ads
+        description: Build a test APK with Google demo banner and rewarded ads
         type: boolean
         default: false
   push:
     branches: [master]
     paths:
       - '.github/workflows/android-build.yml'
-      - 'android/**'
-      - 'app/**'
+      - 'src/**'
+      - 'index.js'
+      - 'app.config.js'
+      - 'react-native.config.js'
       - 'web/**'
       - 'data/*.csv'
-      - 'docs/design/favorites-calendar.*'
-      - 'docs/design/favorite-sellers.mjs'
-      - 'docs/design/retention-analytics.js'
       - 'docs/design/app-icon/**'
       - 'public/**'
       - 'scripts/**'
       - 'SheetLoader'
       - '.gitmodules'
-      - 'capacitor.config.js'
-      - 'next.config.mjs'
       - 'package*.json'
 
 permissions:
@@ -33,7 +30,10 @@ permissions:
 jobs:
   build:
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 45
+    env:
+      EXPO_NO_TELEMETRY: '1'
+      GONGGUMOAH_ADMOB_TEST: ${{ inputs.admob_test && '1' || '0' }}
     steps:
       - uses: actions/checkout@v6
         with:
@@ -52,17 +52,15 @@ jobs:
           java-version: '21'
       - uses: android-actions/setup-android@v4
         with:
-          packages: platform-tools platforms;android-37.0 build-tools;36.0.0
+          packages: platform-tools platforms;android-37.0 build-tools;37.0.0 ndk;27.1.12297006
       - run: npm ci
       - run: npm run android:build
-        env:
-          GONGGUMOAH_ADMOB_TEST: ${{ inputs.admob_test && '1' || '0' }}
-      - run: android/gradlew -p android :app:bundleRelease
+      - run: npm run android:bundle
         if: ${{ !inputs.admob_test }}
       - uses: actions/upload-artifact@v6
         with:
-          name: ${{ inputs.admob_test && 'android-admob-test' || 'android-debug' }}
-          path: android/app/build/outputs/apk/debug/app-debug.apk
+          name: ${{ inputs.admob_test && 'android-admob-test' || 'android-test-apk' }}
+          path: android/app/build/outputs/apk/release/app-release.apk
           if-no-files-found: error
       - uses: actions/upload-artifact@v6
         if: ${{ !inputs.admob_test }}

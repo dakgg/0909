@@ -32,14 +32,6 @@ function base64Bytes(value) {
   return Uint8Array.from(atob(value), (character) => character.charCodeAt(0));
 }
 
-async function decompressTable(compressed) {
-  if (typeof DecompressionStream === 'undefined') {
-    return textDecoder.decode(gunzipSync(compressed));
-  }
-  const stream = new Blob([compressed]).stream().pipeThrough(new DecompressionStream('gzip'));
-  return new Response(stream).text();
-}
-
 function validateManifest(manifest) {
   if (!hashPattern.test(manifest?.hash) || !Number.isFinite(Date.parse(manifest.date))) {
     throw new Error('공구 데이터 버전 파일을 읽을 수 없어요.');
@@ -63,7 +55,7 @@ async function decodeTable(name, entry, data, encryption, expectedHeaders) {
   }
   const decrypted = cbc(hexToBytes(encryption.key), hexToBytes(encryption.iv)).decrypt(base64Bytes(data));
   const compressed = base64Bytes(textDecoder.decode(decrypted));
-  const csv = textDecoder.decode(base64Bytes(await decompressTable(compressed)));
+  const csv = textDecoder.decode(base64Bytes(textDecoder.decode(gunzipSync(compressed))));
   return parse(csv, {
     bom: true,
     skip_empty_lines: true,
@@ -148,12 +140,12 @@ async function decodeSnapshot(snapshot, encryption) {
 }
 
 async function request(url, options, readAs) {
-  const response = await fetch(url, options);
+  const response = await fetch(url.href, options);
   if (!response.ok) throw new Error('데이터 요청 실패 (' + response.status + ')');
   return response[readAs]();
 }
 
-export async function loadCatalog(config, showDeals) {
+export async function loadCatalog(config, showDeals, { storage, baseUrl } = {}) {
   // The third argument tells the menu which data version is on screen.
   async function showSnapshot(snapshot) {
     const { deals, sellers } = await decodeSnapshot(snapshot, config.encryption);
@@ -164,20 +156,26 @@ export async function loadCatalog(config, showDeals) {
   await showSnapshot(baseline);
   if (!config.versionUrl) return;
 
-  const versionUrl = new URL(config.versionUrl, window.location.href);
+  let versionUrl;
+  try {
+    versionUrl = new URL(config.versionUrl, baseUrl);
+  } catch (error) {
+    console.warn('CDN 공구 데이터 주소를 읽을 수 없어요.', error);
+    return;
+  }
   const cacheKey = 'gonggumoah-catalog-v2:' + versionUrl.href;
   const previousCacheKey = 'gonggumoah-catalog-v1:' + versionUrl.href;
   let current = baseline;
 
   try {
-    const cached = JSON.parse(localStorage.getItem(cacheKey) ?? localStorage.getItem(previousCacheKey));
+    const cached = JSON.parse(await storage?.getItem(cacheKey) ?? await storage?.getItem(previousCacheKey) ?? 'null');
     if (cached && cached.manifest.hash !== current.manifest.hash
       && Date.parse(cached.manifest.date) >= Date.parse(baseline.manifest.date)) {
       await showSnapshot(cached);
       current = cached;
     }
   } catch {
-    // The bundled data remains available when browser storage cannot be used.
+    // The bundled data remains available when the saved snapshot cannot be read.
   }
 
   try {
@@ -194,7 +192,7 @@ export async function loadCatalog(config, showDeals) {
     const next = { manifest, files: Object.fromEntries(files) };
     await showSnapshot(next);
     try {
-      localStorage.setItem(cacheKey, JSON.stringify(next));
+      await storage?.setItem(cacheKey, JSON.stringify(next));
     } catch {
       // Data can still be displayed if storing it fails.
     }

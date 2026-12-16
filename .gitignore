@@ -3,5 +3,9 @@
 /.sheetloader-output/
 /node_modules/
 /.next/
+/.expo/
+/android/
+/ios/
+/src/generated/
 /out/
 /.build/

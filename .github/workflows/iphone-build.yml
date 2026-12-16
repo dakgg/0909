@@ -11,20 +11,17 @@ on:
     branches: [master]
     paths:
       - '.github/workflows/iphone-build.yml'
-      - 'app/**'
+      - 'src/**'
+      - 'index.js'
+      - 'app.config.js'
+      - 'react-native.config.js'
       - 'web/**'
       - 'data/*.csv'
-      - 'docs/design/favorites-calendar.*'
-      - 'docs/design/favorite-sellers.mjs'
-      - 'docs/design/retention-analytics.js'
       - 'docs/design/app-icon/**'
-      - 'ios/**'
       - 'public/**'
       - 'scripts/**'
       - 'SheetLoader'
       - '.gitmodules'
-      - 'capacitor.config.js'
-      - 'next.config.mjs'
       - 'package*.json'
 
 permissions:
@@ -33,7 +30,10 @@ permissions:
 jobs:
   build:
     runs-on: xcode-27
-    timeout-minutes: 20
+    timeout-minutes: 45
+    env:
+      EXPO_NO_TELEMETRY: '1'
+      GONGGUMOAH_ADMOB_TEST: ${{ inputs.admob_test && '1' || '0' }}
     steps:
       - uses: actions/checkout@v6
         with:
@@ -46,12 +46,14 @@ jobs:
       - uses: actions/setup-dotnet@v6
         with:
           dotnet-version: '9.0.x'
+      - uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: '3.3'
+      - run: gem install cocoapods --no-document
       - run: npm ci
       - run: npm run ios:build
-        env:
-          GONGGUMOAH_ADMOB_TEST: ${{ inputs.admob_test && '1' || '0' }}
       - name: Zip the simulator app
-        run: ditto -c -k --keepParent .build/ios/Build/Products/Debug-iphonesimulator/App.app "$RUNNER_TEMP/iphone-simulator.zip"
+        run: ditto -c -k --keepParent .build/ios-expo/Gonggumoah.app "$RUNNER_TEMP/iphone-simulator.zip"
       - uses: actions/upload-artifact@v6
         with:
           name: ${{ inputs.admob_test && 'iphone-admob-test' || 'iphone-simulator' }}

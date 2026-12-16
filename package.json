@@ -1,30 +1,41 @@
 {
   "name": "gonggumoah",
+  "version": "1.0.0",
   "private": true,
+  "main": "index.js",
+  "engines": { "node": "^22.13.0 || ^24.3.0 || >=26.0.0" },
   "scripts": {
-    "dev": "node scripts/package-web-data.mjs && next dev",
-    "build": "node scripts/package-web-data.mjs && next build",
-    "ios:sync": "GONGGUMOAH_IOS_BUILD=1 npm run build && CAP_TELEMETRY_DISABLED=1 cap sync ios",
-    "ios:build": "npm run ios:sync && sh scripts/build-iphone.sh",
-    "ios:open": "CAP_TELEMETRY_DISABLED=1 cap open ios",
-    "android:sync": "GONGGUMOAH_STORE_BUILD=1 npm run build && CAP_TELEMETRY_DISABLED=1 cap sync android",
-    "android:build": "npm run android:sync && android/gradlew -p android :app:assembleDebug",
-    "android:open": "CAP_TELEMETRY_DISABLED=1 cap open android"
+    "data:prepare": "node scripts/package-web-data.mjs && node scripts/prepare-app-catalog.mjs",
+    "start": "npm run data:prepare && expo start",
+    "dev": "npm start --",
+    "web": "npm run data:prepare && expo start --web",
+    "build": "npm run data:prepare && expo export --platform web --output-dir out",
+    "ios": "npm run data:prepare && expo run:ios",
+    "ios:prebuild": "npm run data:prepare && expo prebuild --platform ios --clean --no-install",
+    "ios:build": "npm run ios:prebuild && sh scripts/build-iphone.sh",
+    "android": "npm run data:prepare && expo run:android",
+    "android:prebuild": "npm run data:prepare && expo prebuild --platform android --clean --no-install",
+    "android:build": "npm run android:prebuild && android/gradlew -p android :app:assembleRelease -PgonggumoahTestSigning",
+    "android:bundle": "android/gradlew -p android :app:bundleRelease"
   },
   "dependencies": {
-    "@capacitor-community/admob": "9.0.0",
-    "@capacitor/android": "9.1.1",
-    "@capacitor/core": "9.1.1",
-    "@capacitor/ios": "9.1.1",
+    "@expo/metro-runtime": "~58.0.19",
     "@noble/ciphers": "^2.5.0",
     "@noble/hashes": "^2.5.0",
+    "@react-native-async-storage/async-storage": "2.2.0",
+    "@react-native-firebase/app": "27.2.0",
+    "@react-native-firebase/crashlytics": "27.2.0",
     "csv-parse": "^6.2.1",
+    "expo": "~58.1.3",
+    "expo-build-properties": "~58.0.12",
+    "expo-constants": "~58.0.16",
     "fflate": "0.8.4",
-    "next": "^16.5.1",
-    "react": "^19.3.1",
-    "react-dom": "^19.3.1"
-  },
-  "devDependencies": {
-    "@capacitor/cli": "9.1.1"
+    "react": "19.3.0",
+    "react-dom": "19.3.0",
+    "react-native": "0.88.2",
+    "react-native-google-mobile-ads": "17.6.0",
+    "react-native-safe-area-context": "~5.11.1",
+    "react-native-svg": "15.16.0",
+    "react-native-web": "~0.21.4"
   }
 }

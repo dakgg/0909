@@ -22,11 +22,11 @@
 
 ![모바일 브라우저에서 캡처한 홈, 검색, 목록 위의 공구 상세 모달, 찜 목록과 찜 캘린더](prototype-mobile-preview.png)
 
-Next.js [로컬 빌드](tech-stack.md#로컬-웹-빌드)는 홈에서 시작하고 저장소에 포함된 공구 데이터를 표시한다.
+Expo [로컬 웹 빌드](tech-stack.md#로컬-웹-빌드)는 홈에서 시작하고 저장소에 포함된 공구 데이터를 표시한다.
 
 Android의 시스템 뒤로 가기는 열린 공구 상세 모달을 닫거나 메뉴에서 한 단계 뒤로 이동한다. 개인정보 처리방침에서 문의로 이동했다면 먼저 처리방침으로 돌아간다. 대화상자가 없으면 Android의 기본 뒤로 가기를 사용한다. [Android 등록용 화면 캡처](release/google-play/listing-ko.md#등록-이미지)
 
-![Next.js 로컬 빌드의 홈, 검색, 찜 목록과 찜 캘린더](local-web-preview.png)
+![전환 전 로컬 빌드의 홈, 검색, 찜 목록과 찜 캘린더](local-web-preview.png)
 
 ### 공구 목록 배치
 
