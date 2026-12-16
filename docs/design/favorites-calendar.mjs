@@ -16,6 +16,7 @@ const legacyDealIds = new Map([
 ]);
 
 const currentDealId = (id) => legacyDealIds.get(id) ?? id;
+const byOrder = (a, b) => (a.order ?? Number.MAX_SAFE_INTEGER) - (b.order ?? Number.MAX_SAFE_INTEGER);
 const baseFavoriteAdds = 10;
 const rewardFavoriteAdds = 5;
 
@@ -54,12 +55,12 @@ export function mountFavoritesCalendar({ live = false, home = false, showFavorit
   // Preview records shift with today's date so the interaction stays explorable.
   let deals = live ? [] : [
     ['sample-01', '내열 유리 밀폐용기 세트', '샘플 키친', 'sosohan.table', '주방', 0, 2],
-    ['sample-02', '스트라이프 키즈 잠옷', '샘플 키즈', 'daily.kids', '육아', -2, 0],
+    ['sample-02', '스트라이프 키즈 잠옷', '샘플 키즈', 'daily.kids', '육아', -2, 0, 10],
     ['sample-03', '미니 무쇠 냄비', '샘플 리빙', 'warm.kitchen', '주방', 2, 5],
-    ['sample-04', '제주 노지 감귤 3kg', '샘플 마켓', 'jeju.harvest', '식품', 0, 0],
+    ['sample-04', '제주 노지 감귤 3kg', '샘플 마켓', 'jeju.harvest', '식품', 0, 0, 2],
     ['sample-05', '어린이 그림책 5권 세트', '샘플 북스', 'sample.books', '육아', null, 4],
-  ].map(([id, name, seller, account, category, from, to]) => ({
-    id, name, sellerId: account, seller, account, category,
+  ].map(([id, name, seller, account, category, from, to, order]) => ({
+    id, name, sellerId: account, seller, account, category, order,
     startsTime: '10:00',
     endsTime: '23:59',
     starts: from === null ? null : offsetDate(today, from),
@@ -143,9 +144,9 @@ export function mountFavoritesCalendar({ live = false, home = false, showFavorit
   const homePreviewCount = 5;
   let currentDetail;
   const infoHistory = [];
-  const favoriteDeals = () => deals.filter(({ id }) => favorites.has(id));
+  const favoriteDeals = () => deals.filter(({ id }) => favorites.has(id)).sort(byOrder);
   const sellerFavorites = mountSellerFavorites({
-    live, dealRow: row, empty,
+    live, dealRow: row, compareDeals: byOrder, empty,
     requestReward: (id, trigger) => showFavoriteLimit(id, trigger, 'seller'),
     onChange: () => renderSearch(),
   });
@@ -521,7 +522,7 @@ export function mountFavoritesCalendar({ live = false, home = false, showFavorit
       buckets.get(homeGroups.find(({ match }) => match(deal)).key).push(deal);
     }
     const sections = homeGroupOrder.filter(({ key, always }) => always || buckets.get(key).length).map(({ key, title, sort }) => {
-      const items = buckets.get(key).sort(sort);
+      const items = buckets.get(key).sort((a, b) => byOrder(a, b) || sort(a, b));
       const expanded = expandedGroups.has(key);
       const section = document.createElement('section');
       section.className = 'home-group';
@@ -633,7 +634,7 @@ export function mountFavoritesCalendar({ live = false, home = false, showFavorit
     byId('search-seller-account').textContent = seller.account ? `@${seller.account}` : '';
     updateSellerFavoriteButton(byId('search-seller-favorite'), seller);
     const own = deals.filter((deal) => deal.sellerId === seller.id)
-      .sort((a, b) => hasEnded(a) - hasEnded(b) || byEnd(a, b));
+      .sort((a, b) => hasEnded(a) - hasEnded(b) || byOrder(a, b) || byEnd(a, b));
     byId('search-seller-deals').replaceChildren(...(own.length
       ? own.map((deal) => row(deal, 'seller-page'))
       : [empty('이 셀러의 공구가 아직 없어요.')]));
@@ -683,7 +684,7 @@ export function mountFavoritesCalendar({ live = false, home = false, showFavorit
       && `${deal.name} ${deal.brand ?? ''} ${deal.category ?? ''} ${deal.seller} ${deal.account ?? ''} @${deal.account ?? ''}`.toLocaleLowerCase('ko').includes(query));
     const filtered = query || category || filter !== 'all';
     byId('search-results').textContent = filtered ? `공구 ${matching.length}건` : '전체 공구';
-    const rows = matching.map((deal) => row(deal, 'search'));
+    const rows = matching.sort(byOrder).map((deal) => row(deal, 'search'));
     if (!rows.length) rows.push(filtered
       ? emptyWithAction('조건에 맞는 공구가 없어요.', '필터 초기화', resetFilters)
       : empty('표시할 공구가 없어요.'));

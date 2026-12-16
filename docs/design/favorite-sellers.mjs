@@ -1,6 +1,6 @@
 export const sellerRewardAdds = 3;
 
-export function mountSellerFavorites({ live, dealRow, empty, requestReward, onChange }) {
+export function mountSellerFavorites({ live, dealRow, compareDeals, empty, requestReward, onChange }) {
   const byId = (id) => document.getElementById(id);
   const detailButton = byId('detail-seller-favorite');
   const storageKey = live ? 'gonggumoah-favorite-sellers' : 'gonggumoah-preview-favorite-sellers';
@@ -119,7 +119,8 @@ export function mountSellerFavorites({ live, dealRow, empty, requestReward, onCh
     if (savedSeller) {
       const seller = catalog.get(savedSeller.id) ?? savedSeller;
       byId('saved-seller-heading').textContent = `${seller.name} 공구`;
-      const rows = deals.filter(({ sellerId }) => sellerId === seller.id).map((deal) => dealRow(deal, 'seller'));
+      const rows = deals.filter(({ sellerId }) => sellerId === seller.id)
+        .sort(compareDeals).map((deal) => dealRow(deal, 'seller'));
       byId('saved-seller-deal-list').replaceChildren(...(rows.length ? rows : [empty('이 셀러의 공구가 아직 없어요.')]));
     } else {
       activeSellerId = undefined;

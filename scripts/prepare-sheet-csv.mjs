@@ -1,10 +1,12 @@
-import { existsSync, readFileSync } from 'node:fs';
+import { existsSync, readFileSync, realpathSync } from 'node:fs';
 import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { parse } from 'csv-parse/sync';
+import { parseProductOrder, productHeader, sellerHeader } from '../web/catalog-schema.mjs';
 
 const columns = {
-  products: ['id', 'name', 'brand', 'category', 'seller_id', 'instagram_post_url', 'purchase_url', 'starts_at', 'ends_at'],
-  sellers: ['id', 'name', 'instagram_handle', 'instagram_url'],
+  products: productHeader.split(','),
+  sellers: sellerHeader.split(','),
 };
 
 function readTable(directory, name) {
@@ -37,23 +39,27 @@ function indexRows(name, rows) {
   return index;
 }
 
-function validateSheetCsv(directory) {
+export function validateSheetCsv(directory) {
   const products = readTable(directory, 'products');
   const sellers = readTable(directory, 'sellers');
   indexRows('products', products);
   const sellersById = indexRows('sellers', sellers);
   for (const product of products) {
     if (!product.name) throw new Error(`Product ${product.id} has no name.`);
+    parseProductOrder(product.order, product.id);
     if (!sellersById.get(product.seller_id)?.name) {
       throw new Error(`Deal ${product.id} references an unknown or unnamed seller: ${product.seller_id}.`);
     }
   }
 }
 
-try {
-  if (process.argv.length !== 3) throw new Error('Usage: node scripts/prepare-sheet-csv.mjs <staging-directory>');
-  validateSheetCsv(process.argv[2]);
-} catch (error) {
-  console.error(error.message);
-  process.exitCode = 1;
+const entry = process.argv[1];
+if (entry && existsSync(entry) && realpathSync(entry) === fileURLToPath(import.meta.url)) {
+  try {
+    if (process.argv.length !== 3) throw new Error('Usage: node scripts/prepare-sheet-csv.mjs <staging-directory>');
+    validateSheetCsv(process.argv[2]);
+  } catch (error) {
+    console.error(error.message);
+    process.exitCode = 1;
+  }
 }

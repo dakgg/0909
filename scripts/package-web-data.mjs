@@ -5,16 +5,14 @@ import { createHash, randomBytes } from 'node:crypto';
 import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, renameSync, rmdirSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { validateSheetCsv } from './prepare-sheet-csv.mjs';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 const input = join(root, 'data');
 const output = join(root, 'public', 'data');
 const envDirectory = join(root, 'env');
 const lock = join(input, '.sync');
-const tables = {
-  products: 'id,name,brand,category,seller_id,instagram_post_url,purchase_url,starts_at,ends_at',
-  sellers: 'id,name,instagram_handle,instagram_url',
-};
+const tables = ['products', 'sellers'];
 
 function readEncryptionConfig() {
   const key = process.env.SHEET_CSV_AES_KEY;
@@ -36,18 +34,17 @@ function readEncryptionConfig() {
 
 function copyCsvFiles(destination) {
   mkdirSync(destination);
-  for (const [name, expectedHeader] of Object.entries(tables)) {
+  for (const name of tables) {
     const file = join(input, `${name}.csv`);
-    const [header] = readFileSync(file, 'utf8').split(/\r?\n/);
-    if (header !== expectedHeader) throw new Error(`Unexpected columns in data/${name}.csv.`);
     copyFileSync(file, join(destination, `${name}.csv`));
   }
+  validateSheetCsv(destination);
 }
 
 function publishPackage(packageDirectory) {
   const manifest = JSON.parse(readFileSync(join(packageDirectory, 'version.txt'), 'utf8'));
   if (!/^[a-f\d]{64}$/.test(manifest.hash)) throw new Error('Invalid SheetEncryptor package hash.');
-  for (const name of Object.keys(tables)) {
+  for (const name of tables) {
     const entry = manifest.sheets[name];
     const file = join(packageDirectory, `${name}.dat`);
     const bytes = readFileSync(file);
